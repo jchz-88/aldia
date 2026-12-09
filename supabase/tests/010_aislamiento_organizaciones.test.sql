@@ -3,7 +3,7 @@
 -- public que tienen organizacion_id, así que cada tabla nueva entra sola en la prueba.
 -- Datos ficticios.
 begin;
-select plan(30);
+select plan(33);
 
 -- ---------------------------------------------------------------------------
 -- Utilidades de la prueba
@@ -98,6 +98,22 @@ select app.asignar('00000000-0000-0000-0000-0000000000b1', 'pm',
 insert into public.equipos (organizacion_id, servicio_id, nombre)
 values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, 'Equipo B1');
 update public.organizaciones set cuit = '30-00000000-0' where id = current_setting('test.org_b')::uuid;
+select app.invitar('nueva.b@prueba.test', 'agente', current_setting('test.org_b')::uuid,
+                   current_setting('test.srv_b1')::uuid);
+select app.asignar('00000000-0000-0000-0000-0000000000b1', 'dueno_sgc', current_setting('test.org_b')::uuid);
+insert into public.servicio_normas (organizacion_id, servicio_id, norma_id)
+select current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, id
+  from public.normas where codigo = 'ISO9001:2026';
+insert into public.requisito_aplicabilidad (organizacion_id, servicio_id, requisito_id, aplica, justificacion)
+select current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, r.id, false,
+       'El servicio no diseña: se presta según el pliego'
+  from public.requisitos r join public.normas n on n.id = r.norma_id
+ where n.codigo = 'ISO9001:2026' and r.clausula = '8.3';
+insert into public.evidencias_requisito (organizacion_id, servicio_id, entidad, ref_id, requisito_id)
+select current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, 'servicios',
+       current_setting('test.srv_b1')::uuid, r.id
+  from public.requisitos r join public.normas n on n.id = r.norma_id
+ where n.codigo = 'ISO9001:2026' and r.clausula = '8.2';
 
 -- ---------------------------------------------------------------------------
 -- Control positivo: B ve lo suyo en todas las tablas con organizacion_id
@@ -153,6 +169,19 @@ select throws_ok(
   $$ insert into public.historial (organizacion_id, modulo, entidad, ref_id, accion)
      values (current_setting('test.org_b')::uuid, 'organizacion', 'x', gen_random_uuid(), 'x') $$,
   '42501', null, 'Nadie escribe historial directo desde la API');
+
+select throws_ok(
+  $$ insert into public.servicio_normas (organizacion_id, servicio_id, norma_id)
+     select current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, id
+       from public.normas where codigo = 'ISO20000-1:2018' $$,
+  '42501', null, 'A no cambia las normas de un servicio de B');
+select throws_ok(
+  $$ insert into public.evidencias_requisito (organizacion_id, entidad, ref_id, requisito_id)
+     select current_setting('test.org_b')::uuid, 'x', gen_random_uuid(), id from public.requisitos limit 1 $$,
+  '42501', null, 'A no carga evidencias en B');
+select throws_ok(
+  $$ select app.invitar('intruso@prueba.test', 'admin_cuenta', current_setting('test.org_b')::uuid) $$,
+  '42501', null, 'A no invita gente a B');
 
 select is(pg_temp.filas_afectadas(
   $$ update public.servicios set nombre = 'Cambiado por A' where organizacion_id = current_setting('test.org_b')::uuid $$),

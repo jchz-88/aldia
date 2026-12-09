@@ -30,6 +30,8 @@ Ver `PLAN.md` §3.3. Resumen:
 - Delegación en cascada en `app.asignar` según `app.capa_perfil`; agente, cliente, auditor y administración no asignan.
 - Altas y bajas de membresías y asignaciones, y escrituras en `historial`, `config_cambios` y `contadores`, **solo por funciones**: no tienen política de escritura.
 - Las funciones nuevas del esquema `app` nacen ejecutables por `public`: cada migración hace `revoke execute ... from public` y otorga a `authenticated` solo las que llama la app.
+- Invitaciones: en la base solo el hash del token (`app.hash_token`). El enlace es `/ingresar?invitacion=<token>`: la pantalla llama a `app.ver_invitacion` (anon); la persona ingresa o se registra con ese correo y la app llama a `app.aceptar_invitacion`.
+- Catálogos globales (normas, requisitos) se cargan por migración, no por seed, porque demo y producción los necesitan.
 - Una función de transición marca `set_config('app.en_transicion', 'on', true)` antes de cambiar `estado`; el trigger `app.proteger_estado(<estado_inicial>)` rechaza cualquier otro cambio de estado.
 
 ## 3. Frontend
