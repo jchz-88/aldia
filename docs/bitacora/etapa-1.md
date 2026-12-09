@@ -32,3 +32,21 @@ Prueba de cierre: dos organizaciones de prueba no se ven entre sí (pgTAP); un u
 - Pendientes menores: el botón de cerrar de los diálogos de shadcn tiene el texto oculto «Close» en inglés; el paquete pesa ~700 kB (separar por rutas más adelante).
 - Playwright (`@playwright/test`, Chromium): `tests/e2e/nucleo.e2e.ts` cubre la prueba de cierre (Boreal y Austral no se ven; Diego ve cada perfil en su servicio, delega como PM en Logística y no puede delegar como agente en Clínica; un agente no ve Usuarios ni Configuración) y la invitación de punta a punta (invitar, crear cuenta, aceptar, ver solo su servicio y su aviso, enlace de un solo uso, estado «Aceptada»). `tests/e2e/celular.e2e.ts` revisa el menú inferior y las tarjetas en celular. 7 pruebas en verde en local, dos corridas seguidas. Nuevo job `punta-a-punta` en CI.
 - **Error resuelto:** con 6 navegadores en paralelo el primer ingreso tardaba más de 5 s y las pruebas fallaban por tiempo; se subió la espera de `expect` a 15 s y se limitó a 3 trabajadores (2 en CI).
+- Rama `etapa/1-nucleo` subida a GitHub.
+- **Demo:** con OK de JC, `supabase db push --remote` aplicó las 8 migraciones de la etapa en `aldia-demo` (la semilla de desarrollo no se sube). `migration list --remote` coincide con local.
+- **No usar `supabase config push` contra la demo:** `config diff` mostró que, además de exponer `app`, pisaría opciones de la demo con las locales (apagaría la confirmación de correo y el MFA, y pondría `site_url` en localhost). El esquema `app` y las URL de Auth de la demo se configuran desde el panel de Supabase (pendiente de JC).
+- JC configuró la demo desde el panel: esquema `app` expuesto (verificado con una llamada pública a `app.ver_invitacion`), Site URL y Redirect URLs con la dirección de la demo. Variables `VITE_*` de build cargadas en Cloudflare.
+
+## Cierre
+
+**Prueba de cierre aprobada por JC el 09/12/2026**, en local con la semilla de desarrollo: (A) Boreal y Austral no se ven entre sí; (B) Diego, PM en Logística y agente en Clínica, ve lo correcto en cada servicio, delega solo en Logística y una invitación se acepta de punta a punta; (C) un agente no ve Usuarios ni Configuración, la vista de celular funciona y un cambio de configuración queda registrado. CI en verde.
+
+Definición de terminado: migraciones aplicadas en local y en demo; RLS en todas las tablas y aislamiento en verde (pgTAP 84); Vitest 9 y Playwright 7 en verde; pantallas probadas en escritorio y celular con tres perfiles o más; textos en `es-AR.json`; bitácora y `CLAUDE.md` actualizados.
+
+Pendientes que pasan a etapas siguientes:
+- Operador de AlDía en la demo (sin él no se crean organizaciones allí): opciones A/B/C al armar los datos de la demo (Etapa 8, o antes si hace falta mostrarla).
+- Cotejar las cláusulas de ISO 9001:2026 con la edición publicada antes de la demo.
+- Prueba automática de las políticas de Storage de `adjuntos` (se probará con la primera pantalla que suba archivos).
+- `app.puede` no distingue el alcance por equipo: las tablas por equipo (Etapa 3 en adelante) filtran con `app.equipos_visibles`.
+- Texto oculto «Close» en inglés en los diálogos de shadcn; paquete de ~700 kB (separar por rutas).
+- Si `supabase start` vuelve a pedir una versión de PostgREST inexistente tras un `link`, ver el error resuelto de esta bitácora.
