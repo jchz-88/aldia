@@ -1,0 +1,17 @@
+# Bitácora · Etapa 2 · Nivel 1 · Definición del servicio
+
+Alcance: `docs/PLAN.md` §5.3, §7.1, §8 (pantalla 6), §9 (`app.servicio_transicion`) y §13 (Etapa 2).
+Prueba de cierre: un pliego ficticio cargado y aprobado abre el nivel 2 y genera los indicadores.
+
+## 09/12/2026
+
+- Etapa 1 mergeada en `main` (PR #1, `fa0fcc7`). Rama `etapa/2-nivel-1` creada desde `main`.
+- Decisiones planteadas a JC y elegidas (opciones recomendadas): tabla `indicadores` adelantada a esta etapa (D-012); si Dirección no aprueba N1, la observa con comentario y el servicio vuelve a Borrador (D-013); aprobada N1, la definición queda congelada y los cambios entran por adenda (D-014).
+- Migración `20261209224815_nivel1_definicion`: tablas `documentos_contractuales`, `obligaciones` (`OBL-0001`), `ans` (`ANS-0001`), `requisitos_dotacion`, `aprobaciones` e `indicadores` (`IND-0001`), con RLS. La definición la ve quien tiene V en `nivel1` y la carga quien tiene G (Administración en la plantilla); el agente no la ve. `aprobaciones` e `indicadores` solo se escriben desde funciones; los indicadores se ven con `nivel2`. Nueva política `editar_definicion` en `servicios`: quien gestiona el nivel 1 edita la ficha mientras está en Borrador.
+  - Diferencia con el plan: `documentos_contractuales` no tiene `ruta_storage`; el archivo va a `adjuntos` (módulo `nivel1`, entidad `documentos_contractuales`), que ya resuelve Storage y permisos. `version_g` del plan quedó como `version`. Se agregaron `obligaciones.referencia` (cláusula o página del documento) y `aprobaciones.comentario_solicitud`.
+  - Trigger `app.proteger_definicion` (D-013/D-014): permiso primero; en Borrador se edita; en revisión no; con N1 aprobada las filas tienen `congelado = true` y solo se agregan o editan filas de una adenda, que necesitan vigencia desde; un servicio finalizado no se edita.
+  - `app.generar_indicador(ans)`: copia nombre, métrica (como fórmula), unidad, ventana (como frecuencia), meta, sentido y el responsable de la obligación. La satisfacción nace con fuente `manual`; el resto, `importacion`. Un ANS cargado por adenda en un servicio ya aprobado genera su indicador en el momento.
+  - Catálogos por defecto `metrica_ans` y `prioridad` (plantilla y copia a las organizaciones existentes).
+  - El congelamiento no deja una «edición» por fila en `historial`: lo registra la transición.
+- Migración `20261209224945_servicio_transicion`: `app.servicio_transicion(servicio, accion, comentario)` con `enviar_revision` (exige pliego o contrato y al menos una obligación; crea la aprobación N1 pendiente), `aprobar_n1` (congela la definición, genera los indicadores y pasa a En construcción) y `observar_n1` (comentario obligatorio, vuelve a Borrador). Avisos `compuerta_solicitada` a quienes aprueban el nivel 1 (`app.aprobadores`), `compuerta_aprobada` y `compuerta_observada` a quien pidió. El trigger de historial de `servicios` ya no suma una «edición» cuando cambia el estado. N2, N3, suspender y finalizar quedan para la Etapa 3.
+- Pruebas: `010_aislamiento_organizaciones` ampliada a 40 casos (B carga y aprueba su nivel 1; A no carga documentos, no edita obligaciones ni mueve el circuito de B); `030` cuenta las plantillas de aviso contra la plantilla global; nueva `040_nivel1_definicion` (37 casos: permisos de carga, envío, observación, reenvío, aprobación con indicadores, congelamiento y adenda). **124 pruebas pgTAP en verde en local.** Tipos regenerados (`npm run db:types`).

@@ -3,7 +3,7 @@
 -- public que tienen organizacion_id, así que cada tabla nueva entra sola en la prueba.
 -- Datos ficticios.
 begin;
-select plan(37);
+select plan(40);
 
 -- ---------------------------------------------------------------------------
 -- Utilidades de la prueba
@@ -123,6 +123,22 @@ values (current_setting('test.org_b')::uuid, '2027-01-01', 'Año nuevo');
 insert into public.adjuntos (organizacion_id, modulo, entidad, ref_id, ruta_storage, nombre)
 values (current_setting('test.org_b')::uuid, 'organizacion', 'organizaciones', current_setting('test.org_b')::uuid,
         current_setting('test.org_b') || '/organizaciones/' || current_setting('test.org_b') || '/logo.png', 'logo.png');
+-- Nivel 1 de B: Administración carga la definición y Dirección aprueba N1 (indicadores).
+select app.asignar('00000000-0000-0000-0000-0000000000b1', 'administracion', current_setting('test.org_b')::uuid);
+select app.asignar('00000000-0000-0000-0000-0000000000b1', 'direccion', current_setting('test.org_b')::uuid);
+insert into public.documentos_contractuales (organizacion_id, servicio_id, tipo_doc, titulo)
+values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, 'pliego', 'Pliego ficticio B');
+insert into public.obligaciones (organizacion_id, servicio_id, documento_id, tipo_obligacion, descripcion)
+select organizacion_id, servicio_id, id, 'ans', 'Resolver en plazo' from public.documentos_contractuales
+ where servicio_id = current_setting('test.srv_b1')::uuid;
+insert into public.ans (organizacion_id, servicio_id, obligacion_id, nombre, metrica, meta, sentido, unidad)
+select organizacion_id, servicio_id, id, 'Resueltos en plazo', '% resueltos en plazo', 90, 'mayor_igual', '%'
+  from public.obligaciones where servicio_id = current_setting('test.srv_b1')::uuid;
+insert into public.requisitos_dotacion (organizacion_id, servicio_id, obligacion_id, puesto_nombre, cantidad)
+select organizacion_id, servicio_id, id, 'Agente de mesa', 4
+  from public.obligaciones where servicio_id = current_setting('test.srv_b1')::uuid;
+select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'enviar_revision');
+select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'aprobar_n1');
 
 -- ---------------------------------------------------------------------------
 -- Control positivo: B ve lo suyo en todas las tablas con organizacion_id
@@ -208,6 +224,16 @@ select is(pg_temp.filas_afectadas(
 select throws_ok(
   $$ select app.invitar('intruso@prueba.test', 'admin_cuenta', current_setting('test.org_b')::uuid) $$,
   '42501', null, 'A no invita gente a B');
+select throws_ok(
+  $$ insert into public.documentos_contractuales (organizacion_id, servicio_id, tipo_doc, titulo)
+     values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, 'adenda', 'Intrusa') $$,
+  '42501', null, 'A no carga documentos contractuales en B');
+select is(pg_temp.filas_afectadas(
+  $$ update public.obligaciones set descripcion = 'Cambiada por A' where organizacion_id = current_setting('test.org_b')::uuid $$),
+  0, 'A no modifica obligaciones de B');
+select throws_ok(
+  $$ select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'aprobar_n1') $$,
+  '42501', null, 'A no mueve el circuito de un servicio de B');
 
 select is(pg_temp.filas_afectadas(
   $$ update public.servicios set nombre = 'Cambiado por A' where organizacion_id = current_setting('test.org_b')::uuid $$),
