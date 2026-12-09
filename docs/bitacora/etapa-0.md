@@ -11,3 +11,4 @@
 - CI en GitHub Actions: lint, Vitest, build y pgTAP.
 - Pantalla `/ingresar` provisoria (deshabilitada hasta la Etapa 1) y `_redirects` para que las rutas del SPA funcionen en Cloudflare Pages.
 - **Aviso conocido:** `npm audit` marca 4 vulnerabilidades moderadas en `minimatch` vía `workbox-build` (dependencia de build de vite-plugin-pwa). No llegan al navegador. No se fuerza el downgrade a vite-plugin-pwa 1.x; revisar cuando salga un parche.
+- Propuestas de identidad visual (A Almanaque, B Pulso, C Sello) en `docs/kit/identidad/propuestas.html`, publicadas como artifact privado para que JC elija (DP-01).
