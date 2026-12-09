@@ -1,0 +1,14 @@
+{
+  "app": {
+    "nombre": "AlDía",
+    "lema": "Tus servicios de mesa de ayuda, al día."
+  },
+  "ingresar": {
+    "titulo": "Ingresá a AlDía",
+    "correo": "Correo",
+    "contrasena": "Contraseña",
+    "boton": "Ingresar",
+    "olvide": "¿Te olvidaste la contraseña?",
+    "proximamente": "El ingreso se habilita en la Etapa 1. Por ahora es una vista previa."
+  }
+}

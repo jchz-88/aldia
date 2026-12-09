@@ -1,0 +1,33 @@
+# Dependencias y build
+node_modules
+dist
+dist-ssr
+dev-dist
+*.tsbuildinfo
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Secretos: nunca al repositorio
+.env
+.env.*
+!.env.example
+*.local
+
+# Supabase local
+supabase/.branches
+supabase/.temp
+supabase/.env
+
+# Playwright
+test-results
+playwright-report
+
+# Editor y sistema
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db

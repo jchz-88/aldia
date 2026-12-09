@@ -1,0 +1,1 @@
+-- Semilla de desarrollo. Datos siempre ficticios.
