@@ -17,3 +17,14 @@
 - Proyecto `aldia-demo` recreado en São Paulo (ref `jaaqkrkpvkxfnbxyercd`). Ver D-005.
 - **Error de despliegue resuelto:** Cloudflare creó un Worker (no Pages) y `wrangler deploy` falló con «Infinite loop detected» en `public/_redirects` (`/* /index.html 200`). Se borró `_redirects` y se agregó `wrangler.jsonc` con `assets.not_found_handling = "single-page-application"`, que resuelve las rutas del SPA. Se agregó `.node-version` (26) porque el build usaba Node 24. Wrangler queda como dependencia de desarrollo para no instalarlo en cada deploy.
 - JC eligió la identidad **Pulso** (D-006). Tokens en `src/index.css`, logotipo en `src/components/aldia/Logo.tsx`, guía en `docs/kit/sistema-visual.md`. Se reemplazó Geist por Figtree. Pantalla `/ingresar` rediseñada con la identidad.
+- Demo desplegada en `https://aldia.tablero-nova.workers.dev`: rutas internas redirigen a `/ingresar`, favicon y manifiesto del PWA cargan. Falta confirmar que las variables `VITE_*` de demo estén cargadas como variables de build en Cloudflare (se necesitan desde la Etapa 1).
+
+## Cierre
+
+**Prueba de cierre aprobada por JC el 09/12/2026:** `main` desplegado en la URL de demo con pantalla de ingreso; identidad «Pulso» elegida.
+
+Pendientes que pasan a etapas siguientes:
+- Dominio propio y `demo.<dominio>` (DP-02). Opcional: cambiar el subdominio de la cuenta de Cloudflare.
+- Vulnerabilidades moderadas de `workbox-build` (solo build): revisar cuando haya parche.
+- Íconos PNG del PWA para instalar en celular (Etapa 8).
+- Prueba de aislamiento entre organizaciones: arranca en la Etapa 1 con las primeras tablas.

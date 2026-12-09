@@ -34,6 +34,13 @@ TypeScript en todo. React + Vite + Tailwind + shadcn/ui · TanStack Query · Rea
 
 Windows, carpeta del repositorio `C:\Users\User1\Documents\PortalMDA`. Node.js, Git y Docker Desktop instalados. Cuentas: GitHub `jchz-88`, Supabase (con login de GitHub), Cloudflare. Todo con correo personal.
 
+## Entorno técnico (desde la Etapa 0)
+
+- GitHub: `jchz-88/aldia` (privado), rama `main` siempre desplegable; una rama por etapa (`etapa/1-nucleo`) con pull request al cerrar.
+- Supabase local: `npm run db:start` (Docker). Demo: proyecto `aldia-demo`, ref `jaaqkrkpvkxfnbxyercd`, región São Paulo, ya vinculado con `supabase link`.
+- Demo web: Cloudflare Workers con assets estáticos (`wrangler.jsonc`), despliegue automático desde `main` → `https://aldia.tablero-nova.workers.dev` (el subdominio de la cuenta puede cambiar; luego `demo.<dominio>`).
+- Identidad visual «Pulso» (petróleo + coral, Figtree): `docs/kit/sistema-visual.md`.
+
 ## Etapa actual
 
-**Etapa 0 · Entorno** (ver `docs/PLAN.md` §13). Al cerrar cada etapa, actualizá esta sección.
+**Etapa 1 · Núcleo y seguridad** (ver `docs/PLAN.md` §13 y §5.1–5.2). Etapa 0 cerrada y aprobada por JC el 09/12/2026. Al cerrar cada etapa, actualizá esta sección.
