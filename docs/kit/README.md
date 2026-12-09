@@ -55,7 +55,13 @@ Ver `PLAN.md` §3.3. Resumen:
 
 - `main` siempre desplegable. Una rama por etapa (`etapa/1-nucleo`) y pull request al cerrar.
 - Mensajes de commit en español, en imperativo: «Agrega tabla de servicios con RLS».
-- CI (`.github/workflows/ci.yml`): lint, Vitest, build y pgTAP en cada push.
+- CI (`.github/workflows/ci.yml`): lint, Vitest, build, pgTAP y Playwright en cada push.
+
+## 5.1 Pruebas
+
+- **pgTAP** (`supabase/tests/`, `npm run db:test`): RLS, aislamiento entre organizaciones y funciones SQL.
+- **Vitest** (`src/**/*.test.ts`, `npm test`): lógica del cliente (permisos, textos).
+- **Playwright** (`tests/e2e/*.e2e.ts`, `npm run test:e2e`): circuito principal de cada etapa contra Supabase local con la semilla de desarrollo (`npm run db:reset` antes). Proyectos `escritorio` y `celular`. Las pruebas que crean cuentas usan correos únicos para poder repetirse. Supabase local limita los ingresos a 30 cada 5 minutos: si se corre muchas veces seguidas, esperar o reiniciar.
 
 ## 6. Sistema visual
 

@@ -29,3 +29,25 @@ jobs:
       - run: npm ci
       - run: npx supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,supavisor
       - run: npx supabase test db
+
+  punta-a-punta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      # Un inicio en limpio aplica las migraciones y la semilla de desarrollo (datos ficticios).
+      - run: npx supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,supavisor
+      - name: Variables de entorno locales (URL y clave pública del Supabase de CI)
+        run: npx supabase status -o env | sed -n 's/^API_URL=/VITE_SUPABASE_URL=/p; s/^ANON_KEY=/VITE_SUPABASE_ANON_KEY=/p' > .env.local
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: reporte-playwright
+          path: playwright-report
+          retention-days: 7
