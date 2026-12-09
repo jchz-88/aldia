@@ -32,6 +32,9 @@ Ver `PLAN.md` §3.3. Resumen:
 - Las funciones nuevas del esquema `app` nacen ejecutables por `public`: cada migración hace `revoke execute ... from public` y otorga a `authenticated` solo las que llama la app.
 - Invitaciones: en la base solo el hash del token (`app.hash_token`). El enlace es `/ingresar?invitacion=<token>`: la pantalla llama a `app.ver_invitacion` (anon); la persona ingresa o se registra con ese correo y la app llama a `app.aceptar_invitacion`.
 - Catálogos globales (normas, requisitos) se cargan por migración, no por seed, porque demo y producción los necesitan.
+- Plantillas por organización (`perfil_permisos`, `catalogos`, `plantillas_aviso`): filas con `organizacion_id` nulo que `app.crear_organizacion` copia. Una migración que agregue filas a la plantilla también las copia a las organizaciones existentes.
+- Avisos: siempre con `app.notificar(usuario, org, tipo, datos, destino, ref_id)` y una plantilla del tipo; nunca `insert` directo en `notificaciones`.
+- Adjuntos: primero la fila en `adjuntos` con la ruta `<org>/<entidad>/<ref_id>/<archivo>`, después la subida al bucket `adjuntos`.
 - Una función de transición marca `set_config('app.en_transicion', 'on', true)` antes de cambiar `estado`; el trigger `app.proteger_estado(<estado_inicial>)` rechaza cualquier otro cambio de estado.
 
 ## 3. Frontend

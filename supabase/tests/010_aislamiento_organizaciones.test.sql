@@ -3,7 +3,7 @@
 -- public que tienen organizacion_id, así que cada tabla nueva entra sola en la prueba.
 -- Datos ficticios.
 begin;
-select plan(33);
+select plan(37);
 
 -- ---------------------------------------------------------------------------
 -- Utilidades de la prueba
@@ -114,6 +114,15 @@ select current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid
        current_setting('test.srv_b1')::uuid, r.id
   from public.requisitos r join public.normas n on n.id = r.norma_id
  where n.codigo = 'ISO9001:2026' and r.clausula = '8.2';
+insert into public.catalogos (organizacion_id, catalogo, valor)
+values (current_setting('test.org_b')::uuid, 'canal', 'Teléfono');
+insert into public.parametros (organizacion_id, clave, valor_num)
+values (current_setting('test.org_b')::uuid, 'dia_corte', 25);
+insert into public.feriados (organizacion_id, fecha, nombre)
+values (current_setting('test.org_b')::uuid, '2027-01-01', 'Año nuevo');
+insert into public.adjuntos (organizacion_id, modulo, entidad, ref_id, ruta_storage, nombre)
+values (current_setting('test.org_b')::uuid, 'organizacion', 'organizaciones', current_setting('test.org_b')::uuid,
+        current_setting('test.org_b') || '/organizaciones/' || current_setting('test.org_b') || '/logo.png', 'logo.png');
 
 -- ---------------------------------------------------------------------------
 -- Control positivo: B ve lo suyo en todas las tablas con organizacion_id
@@ -179,6 +188,23 @@ select throws_ok(
   $$ insert into public.evidencias_requisito (organizacion_id, entidad, ref_id, requisito_id)
      select current_setting('test.org_b')::uuid, 'x', gen_random_uuid(), id from public.requisitos limit 1 $$,
   '42501', null, 'A no carga evidencias en B');
+select throws_ok(
+  $$ insert into public.catalogos (organizacion_id, catalogo, valor)
+     values (current_setting('test.org_b')::uuid, 'canal', 'Intruso') $$,
+  '42501', null, 'A no toca los catálogos de B');
+select throws_ok(
+  $$ insert into public.adjuntos (organizacion_id, modulo, entidad, ref_id, ruta_storage, nombre)
+     values (current_setting('test.org_b')::uuid, 'organizacion', 'organizaciones', current_setting('test.org_b')::uuid,
+             current_setting('test.org_b') || '/organizaciones/' || current_setting('test.org_b') || '/x.pdf', 'x.pdf') $$,
+  '42501', null, 'A no sube adjuntos a B');
+select throws_ok(
+  $$ insert into public.notificaciones (organizacion_id, usuario_id, tipo, asunto, texto)
+     values (current_setting('test.org_b')::uuid, '00000000-0000-0000-0000-0000000000b1', 'x', 'x', 'x') $$,
+  '42501', null, 'Nadie crea notificaciones directo desde la API');
+select is(pg_temp.filas_afectadas(
+  $$ update public.feriados set nombre = 'Cambiado por A' where organizacion_id = current_setting('test.org_b')::uuid $$),
+  0, 'A no modifica feriados de B');
+
 select throws_ok(
   $$ select app.invitar('intruso@prueba.test', 'admin_cuenta', current_setting('test.org_b')::uuid) $$,
   '42501', null, 'A no invita gente a B');
