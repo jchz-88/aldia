@@ -1,0 +1,224 @@
+-- Prueba obligatoria (PLAN §4.3): un usuario de la organización A no lee, crea ni modifica
+-- nada de la organización B, en ninguna tabla. La lectura se revisa en TODAS las tablas de
+-- public que tienen organizacion_id, así que cada tabla nueva entra sola en la prueba.
+-- Datos ficticios.
+begin;
+select plan(30);
+
+-- ---------------------------------------------------------------------------
+-- Utilidades de la prueba
+-- ---------------------------------------------------------------------------
+
+create function pg_temp.como(usuario uuid) returns void language sql as $$
+  select set_config('request.jwt.claims',
+                    json_build_object('sub', usuario, 'role', 'authenticated')::text, true);
+$$;
+
+-- Filas de la organización «org» que ve el rol actual, sumando todas las tablas con organizacion_id.
+create function pg_temp.filas_de_org(org uuid) returns int language plpgsql as $$
+declare t text; n int; total int := 0;
+begin
+  for t in
+    select c.table_name from information_schema.columns c
+      join information_schema.tables tb on tb.table_schema = c.table_schema and tb.table_name = c.table_name
+     where c.table_schema = 'public' and c.column_name = 'organizacion_id' and tb.table_type = 'BASE TABLE'
+  loop
+    execute format('select count(*) from public.%I where organizacion_id = $1', t) into n using org;
+    total := total + n;
+  end loop;
+  return total;
+end $$;
+
+-- Tablas con organizacion_id en las que el rol actual NO ve ninguna fila de «org».
+create function pg_temp.tablas_sin_filas(org uuid) returns text[] language plpgsql as $$
+declare t text; n int; vacias text[] := '{}';
+begin
+  for t in
+    select c.table_name from information_schema.columns c
+      join information_schema.tables tb on tb.table_schema = c.table_schema and tb.table_name = c.table_name
+     where c.table_schema = 'public' and c.column_name = 'organizacion_id' and tb.table_type = 'BASE TABLE'
+     order by 1
+  loop
+    execute format('select count(*) from public.%I where organizacion_id = $1', t) into n using org;
+    if n = 0 then vacias := vacias || t; end if;
+  end loop;
+  return vacias;
+end $$;
+
+create function pg_temp.filas_afectadas(sentencia text) returns int language plpgsql as $$
+declare n int;
+begin
+  execute sentencia;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+
+-- ---------------------------------------------------------------------------
+-- Preparación (como postgres)
+-- ---------------------------------------------------------------------------
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000000f0', 'operador@prueba.test'),
+  ('00000000-0000-0000-0000-0000000000a1', 'admin.a@prueba.test'),
+  ('00000000-0000-0000-0000-0000000000b1', 'admin.b@prueba.test'),
+  ('00000000-0000-0000-0000-0000000000a2', 'doble.perfil@prueba.test');
+
+insert into public.operadores_plataforma (usuario_id) values ('00000000-0000-0000-0000-0000000000f0');
+
+select pg_temp.como('00000000-0000-0000-0000-0000000000f0');
+select set_config('test.org_a',
+  app.crear_organizacion('Organización A de prueba', null, '00000000-0000-0000-0000-0000000000a1')::text, true);
+select set_config('test.org_b',
+  app.crear_organizacion('Organización B de prueba', null, '00000000-0000-0000-0000-0000000000b1')::text, true);
+
+insert into public.membresias (usuario_id, organizacion_id)
+values ('00000000-0000-0000-0000-0000000000a2', current_setting('test.org_a')::uuid);
+
+-- Cada admin arma lo suyo con su propio rol (pasa por las políticas).
+set local role authenticated;
+
+select pg_temp.como('00000000-0000-0000-0000-0000000000a1');
+insert into public.servicios (organizacion_id, nombre, cliente_nombre)
+values (current_setting('test.org_a')::uuid, 'Servicio A1', 'Cliente ficticio Uno'),
+       (current_setting('test.org_a')::uuid, 'Servicio A2', 'Cliente ficticio Dos');
+select set_config('test.srv_a1', (select id::text from public.servicios where nombre = 'Servicio A1'), true);
+select set_config('test.srv_a2', (select id::text from public.servicios where nombre = 'Servicio A2'), true);
+select app.asignar('00000000-0000-0000-0000-0000000000a2', 'pm',
+                   current_setting('test.org_a')::uuid, current_setting('test.srv_a1')::uuid);
+select app.asignar('00000000-0000-0000-0000-0000000000a2', 'agente',
+                   current_setting('test.org_a')::uuid, current_setting('test.srv_a2')::uuid);
+
+select pg_temp.como('00000000-0000-0000-0000-0000000000b1');
+insert into public.servicios (organizacion_id, nombre, cliente_nombre)
+values (current_setting('test.org_b')::uuid, 'Servicio B1', 'Cliente ficticio Tres');
+select set_config('test.srv_b1', (select id::text from public.servicios where nombre = 'Servicio B1'), true);
+select app.asignar('00000000-0000-0000-0000-0000000000b1', 'pm',
+                   current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid);
+insert into public.equipos (organizacion_id, servicio_id, nombre)
+values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, 'Equipo B1');
+update public.organizaciones set cuit = '30-00000000-0' where id = current_setting('test.org_b')::uuid;
+
+-- ---------------------------------------------------------------------------
+-- Control positivo: B ve lo suyo en todas las tablas con organizacion_id
+-- (contadores no tiene políticas a propósito: solo lo usan funciones).
+-- ---------------------------------------------------------------------------
+
+select is(pg_temp.tablas_sin_filas(current_setting('test.org_b')::uuid), array['contadores'],
+  'B ve filas propias en cada tabla con organizacion_id (salvo contadores)');
+
+select is((select codigo from public.servicios where nombre = 'Servicio B1'), 'SRV-0001',
+  'El servicio recibe su código por organización');
+
+-- ---------------------------------------------------------------------------
+-- Lectura: A no ve nada de B
+-- ---------------------------------------------------------------------------
+
+select pg_temp.como('00000000-0000-0000-0000-0000000000a1');
+
+select is(pg_temp.filas_de_org(current_setting('test.org_b')::uuid), 0,
+  'A no ve ninguna fila de B en ninguna tabla con organizacion_id');
+select is((select count(*)::int from public.organizaciones where id = current_setting('test.org_b')::uuid), 0,
+  'A no ve la organización B');
+select is((select count(*)::int from public.usuarios where id = '00000000-0000-0000-0000-0000000000b1'), 0,
+  'A no ve a las personas de B');
+select is((select count(*)::int from public.historial where organizacion_id = current_setting('test.org_b')::uuid), 0,
+  'A no ve el historial de B');
+select ok(pg_temp.filas_de_org(current_setting('test.org_a')::uuid) > 0, 'A sí ve lo suyo');
+
+-- ---------------------------------------------------------------------------
+-- Escritura: A no crea ni modifica nada de B
+-- ---------------------------------------------------------------------------
+
+select throws_ok(
+  $$ insert into public.servicios (organizacion_id, nombre, cliente_nombre)
+     values (current_setting('test.org_b')::uuid, 'Intruso', 'Nadie') $$,
+  '42501', null, 'A no crea servicios en B');
+select throws_ok(
+  $$ insert into public.equipos (organizacion_id, servicio_id, nombre)
+     values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, 'Intruso') $$,
+  '42501', null, 'A no crea equipos en B');
+select throws_ok(
+  $$ insert into public.perfil_permisos (organizacion_id, perfil, modulo, verbo)
+     values (current_setting('test.org_b')::uuid, 'agente', 'organizacion', 'C') $$,
+  '42501', null, 'A no toca la matriz de permisos de B');
+select throws_ok(
+  $$ insert into public.membresias (usuario_id, organizacion_id)
+     values ('00000000-0000-0000-0000-0000000000a1', current_setting('test.org_b')::uuid) $$,
+  '42501', null, 'A no se agrega como miembro de B');
+select throws_ok(
+  $$ select app.asignar('00000000-0000-0000-0000-0000000000a1', 'admin_cuenta', current_setting('test.org_b')::uuid) $$,
+  '42501', null, 'A no se asigna perfiles en B');
+select throws_ok(
+  $$ insert into public.historial (organizacion_id, modulo, entidad, ref_id, accion)
+     values (current_setting('test.org_b')::uuid, 'organizacion', 'x', gen_random_uuid(), 'x') $$,
+  '42501', null, 'Nadie escribe historial directo desde la API');
+
+select is(pg_temp.filas_afectadas(
+  $$ update public.servicios set nombre = 'Cambiado por A' where organizacion_id = current_setting('test.org_b')::uuid $$),
+  0, 'A no modifica servicios de B');
+select is(pg_temp.filas_afectadas(
+  $$ update public.organizaciones set nombre = 'Cambiado por A' where id = current_setting('test.org_b')::uuid $$),
+  0, 'A no modifica la organización B');
+select is(pg_temp.filas_afectadas(
+  $$ update public.perfil_permisos set activo = false where organizacion_id = current_setting('test.org_b')::uuid $$),
+  0, 'A no da de baja permisos de B');
+select is(pg_temp.filas_afectadas(
+  $$ delete from public.servicios where organizacion_id = current_setting('test.org_a')::uuid $$),
+  0, 'Nada se borra: ni siquiera A borra sus propios servicios');
+
+-- ---------------------------------------------------------------------------
+-- Reglas del núcleo
+-- ---------------------------------------------------------------------------
+
+select throws_ok(
+  $$ select app.crear_organizacion('Otra', null, null) $$,
+  '42501', null, 'Solo un operador de AlDía crea organizaciones');
+select throws_ok(
+  $$ update public.servicios set estado = 'en_operacion' where id = current_setting('test.srv_a1')::uuid $$,
+  'P0001', null, 'El estado no cambia con un update directo');
+
+reset role;
+select throws_ok(
+  $$ update public.historial set accion = 'x' $$,
+  'P0001', null, 'El historial es de solo agregar, ni siquiera para postgres');
+set local role authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Prueba de cierre (2.ª parte): un usuario con dos perfiles en dos servicios
+-- (PM en A1, agente en A2) ve y puede lo correcto en cada uno.
+-- ---------------------------------------------------------------------------
+
+select pg_temp.como('00000000-0000-0000-0000-0000000000a2');
+
+select is((select count(*)::int from public.servicios), 2, 'Ve sus dos servicios y nada más');
+select ok(app.puede(current_setting('test.org_a')::uuid, current_setting('test.srv_a1')::uuid, 'nivel2', 'G'),
+  'Como PM gestiona la construcción de A1');
+select ok(not app.puede(current_setting('test.org_a')::uuid, current_setting('test.srv_a2')::uuid, 'nivel2', 'G'),
+  'Como agente no gestiona la construcción de A2');
+select ok(app.puede(current_setting('test.org_a')::uuid, current_setting('test.srv_a2')::uuid, 'acciones', 'R')
+          and not app.puede(current_setting('test.org_a')::uuid, current_setting('test.srv_a2')::uuid, 'acciones', 'G'),
+  'En A2 registra eventos pero no gestiona acciones');
+select ok(not app.puede(current_setting('test.org_a')::uuid, null, 'organizacion', 'C'),
+  'No configura la organización');
+
+select lives_ok(
+  $$ insert into public.equipos (organizacion_id, servicio_id, nombre)
+     values (current_setting('test.org_a')::uuid, current_setting('test.srv_a1')::uuid, 'Equipo A1 mañana') $$,
+  'Crea equipos en A1');
+select throws_ok(
+  $$ insert into public.equipos (organizacion_id, servicio_id, nombre)
+     values (current_setting('test.org_a')::uuid, current_setting('test.srv_a2')::uuid, 'Equipo A2') $$,
+  '42501', null, 'No crea equipos en A2');
+select lives_ok(
+  $$ select app.asignar('00000000-0000-0000-0000-0000000000a2', 'supervisor',
+                        current_setting('test.org_a')::uuid, current_setting('test.srv_a1')::uuid) $$,
+  'Como PM delega un supervisor en A1');
+select throws_ok(
+  $$ select app.asignar('00000000-0000-0000-0000-0000000000a2', 'supervisor',
+                        current_setting('test.org_a')::uuid, current_setting('test.srv_a2')::uuid) $$,
+  '42501', null, 'Como agente no delega nada en A2');
+select is(pg_temp.filas_de_org(current_setting('test.org_b')::uuid), 0, 'Tampoco ve nada de B');
+
+select * from finish();
+rollback;

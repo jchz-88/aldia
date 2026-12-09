@@ -20,6 +20,18 @@ Ver `PLAN.md` §3.3. Resumen:
 - Migraciones: `npx supabase migration new <nombre_en_snake_case>`. Nunca se edita una migración ya aplicada en demo; se agrega otra.
 - Toda migración con tablas de negocio suma su caso a la prueba de aislamiento entre organizaciones.
 
+### 2.1 Permisos (Etapa 1)
+
+- `app.puede(org, servicio, modulo, verbo)`: busca asignaciones vigentes del usuario (activas, dentro de `desde`/`hasta`, con membresía activa) y la matriz `perfil_permisos` de su organización.
+- Verbos: cualquier verbo permite **V**; **C** incluye G y R; **G** incluye R; **A** solo se alcanza con A (separación de funciones).
+- `servicio` nulo = dato de toda la organización: para **V** alcanza cualquier asignación en la organización; para otro verbo hace falta una asignación de toda la organización.
+- El alcance por equipo no lo resuelve `app.puede`: las políticas de datos por equipo usan `app.equipos_visibles(servicio)`.
+- Perfiles y módulos son listas cerradas en `app.perfiles()` y `app.modulos()` (D-009). Sumar uno = migración que reemplaza la función.
+- Delegación en cascada en `app.asignar` según `app.capa_perfil`; agente, cliente, auditor y administración no asignan.
+- Altas y bajas de membresías y asignaciones, y escrituras en `historial`, `config_cambios` y `contadores`, **solo por funciones**: no tienen política de escritura.
+- Las funciones nuevas del esquema `app` nacen ejecutables por `public`: cada migración hace `revoke execute ... from public` y otorga a `authenticated` solo las que llama la app.
+- Una función de transición marca `set_config('app.en_transicion', 'on', true)` antes de cambiar `estado`; el trigger `app.proteger_estado(<estado_inicial>)` rechaza cualquier otro cambio de estado.
+
 ## 3. Frontend
 
 - TypeScript estricto. Alias `@/` → `src/`.
