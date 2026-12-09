@@ -15,3 +15,5 @@
 - Repositorio subido a GitHub (`jchz-88/aldia`, privado).
 - Supabase local levantado con Docker; pgTAP `000_rls_en_todas` en verde. `.env.local` generado con la URL y la clave pública locales.
 - Proyecto `aldia-demo` recreado en São Paulo (ref `jaaqkrkpvkxfnbxyercd`). Ver D-005.
+- **Error de despliegue resuelto:** Cloudflare creó un Worker (no Pages) y `wrangler deploy` falló con «Infinite loop detected» en `public/_redirects` (`/* /index.html 200`). Se borró `_redirects` y se agregó `wrangler.jsonc` con `assets.not_found_handling = "single-page-application"`, que resuelve las rutas del SPA. Se agregó `.node-version` (26) porque el build usaba Node 24. Wrangler queda como dependencia de desarrollo para no instalarlo en cada deploy.
+- JC eligió la identidad **Pulso** (D-006). Tokens en `src/index.css`, logotipo en `src/components/aldia/Logo.tsx`, guía en `docs/kit/sistema-visual.md`. Se reemplazó Geist por Figtree. Pantalla `/ingresar` rediseñada con la identidad.

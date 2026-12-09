@@ -1,29 +1,34 @@
+import { Logo } from '@/components/aldia/Logo'
+import { Button } from '@/components/ui/button'
 import { t } from '@/i18n'
 
 export function Ingresar() {
   return (
-    <main className="flex min-h-dvh items-center justify-center px-4">
-      <section className="w-full max-w-sm rounded-2xl bg-superficie p-8 shadow-sm">
-        <p className="text-2xl font-bold tracking-tight text-marca">{t('app.nombre')}</p>
-        <p className="mt-1 text-sm text-texto-suave">{t('app.lema')}</p>
-        <h1 className="mt-8 text-lg font-semibold">{t('ingresar.titulo')}</h1>
-        <form className="mt-4 space-y-4" onSubmit={(e) => e.preventDefault()}>
-          <label className="block text-sm">
-            {t('ingresar.correo')}
-            <input type="email" autoComplete="email" disabled
-              className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3" />
-          </label>
-          <label className="block text-sm">
-            {t('ingresar.contrasena')}
-            <input type="password" autoComplete="current-password" disabled
-              className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3" />
-          </label>
-          <button type="submit" disabled
-            className="h-11 w-full rounded-lg bg-acento font-medium text-white opacity-60">
-            {t('ingresar.boton')}
-          </button>
-        </form>
-        <p className="mt-6 text-xs text-texto-suave">{t('ingresar.proximamente')}</p>
+    <main className="grid min-h-dvh md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <aside className="hidden flex-col justify-between bg-sidebar p-10 text-sidebar-foreground md:flex">
+        <Logo claro tamano={36} />
+        <p className="max-w-sm text-3xl leading-tight font-bold tracking-tight text-white">{t('app.lema')}</p>
+        <p className="text-sm opacity-70">{t('ingresar.pie')}</p>
+      </aside>
+      <section className="flex items-center justify-center px-4 py-10">
+        <div className="w-full max-w-sm">
+          <Logo className="md:hidden" tamano={32} />
+          <h1 className="mt-8 text-2xl font-bold tracking-tight md:mt-0">{t('ingresar.titulo')}</h1>
+          <form className="mt-6 space-y-4" onSubmit={(e) => e.preventDefault()}>
+            <label className="block text-sm font-medium" htmlFor="correo">{t('ingresar.correo')}</label>
+            <input id="correo" type="email" autoComplete="email" disabled
+              className="-mt-2 h-11 w-full rounded-lg border border-input bg-card px-3 text-base" />
+            <label className="block text-sm font-medium" htmlFor="contrasena">{t('ingresar.contrasena')}</label>
+            <input id="contrasena" type="password" autoComplete="current-password" disabled
+              className="-mt-2 h-11 w-full rounded-lg border border-input bg-card px-3 text-base" />
+            <Button type="submit" disabled className="h-11 w-full text-base font-semibold">
+              {t('ingresar.boton')}
+            </Button>
+          </form>
+          <p className="mt-6 rounded-lg bg-secondary p-3 text-sm text-secondary-foreground">
+            {t('ingresar.proximamente')}
+          </p>
+        </div>
       </section>
     </main>
   )

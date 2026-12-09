@@ -31,3 +31,7 @@ playwright-report
 .idea
 .DS_Store
 Thumbs.db
+
+# Wrangler
+.wrangler
+.dev.vars*

@@ -17,7 +17,7 @@ export default defineConfig({
         short_name: 'AlDía',
         description: 'Gobierno de servicios de mesa de ayuda',
         lang: 'es-AR',
-        theme_color: '#0f172a',
+        theme_color: '#0d4a57',
         background_color: '#f4f5f7',
         display: 'standalone',
         icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],

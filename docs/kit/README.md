@@ -32,7 +32,7 @@ Ver `PLAN.md` §3.3. Resumen:
 
 - `.env.local` (ignorado por Git) con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Plantilla en `.env.example`.
 - La service role key nunca va al frontend ni al repositorio: solo en secretos de Supabase (Edge Functions) o de GitHub Actions.
-- Cloudflare Pages: variables `VITE_*` de demo en el panel del proyecto.
+- Cloudflare (Workers con assets estáticos): variables `VITE_*` de demo como **variables de build** del proyecto `aldia`.
 
 ## 5. Git
 
@@ -42,4 +42,4 @@ Ver `PLAN.md` §3.3. Resumen:
 
 ## 6. Sistema visual
 
-Pendiente de la elección de identidad (DP-01). Al elegirla se documentan aquí los tokens, la tipografía, el logotipo y la paleta de chips de estado.
+Identidad «Pulso»: ver [sistema-visual.md](sistema-visual.md).
