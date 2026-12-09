@@ -12,3 +12,6 @@
 - Pantalla `/ingresar` provisoria (deshabilitada hasta la Etapa 1) y `_redirects` para que las rutas del SPA funcionen en Cloudflare Pages.
 - **Aviso conocido:** `npm audit` marca 4 vulnerabilidades moderadas en `minimatch` vía `workbox-build` (dependencia de build de vite-plugin-pwa). No llegan al navegador. No se fuerza el downgrade a vite-plugin-pwa 1.x; revisar cuando salga un parche.
 - Propuestas de identidad visual (A Almanaque, B Pulso, C Sello) en `docs/kit/identidad/propuestas.html`, publicadas como artifact privado para que JC elija (DP-01).
+- Repositorio subido a GitHub (`jchz-88/aldia`, privado).
+- Supabase local levantado con Docker; pgTAP `000_rls_en_todas` en verde. `.env.local` generado con la URL y la clave pública locales.
+- Proyecto `aldia-demo` recreado en São Paulo (ref `jaaqkrkpvkxfnbxyercd`). Ver D-005.

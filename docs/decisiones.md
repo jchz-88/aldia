@@ -8,3 +8,4 @@ Decisiones técnicas o de producto que afectan a más de una etapa. Las de alcan
 | D-002 | 09/12/2026 | Tailwind v4 con `@tailwindcss/vite` y shadcn/ui estilo `radix-nova` | Versión vigente; Radix como pide el plan |
 | D-003 | 09/12/2026 | Linter: oxlint (el que trae la plantilla de Vite) | Rápido y sin configuración extra |
 | D-004 | 09/12/2026 | Cloudflare Pages conectado a GitHub (despliegue automático desde `main`) | Sin claves de Cloudflare en el repositorio ni en CI |
+| D-005 | 09/12/2026 | Proyecto Supabase `aldia-demo` en la región São Paulo (se recreó el creado por defecto en EE. UU.) | Menor latencia desde Argentina y misma región que tendrá producción |
