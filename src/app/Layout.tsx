@@ -1,4 +1,4 @@
-import { Building2, Home, LayoutGrid, LogOut, Settings, Users } from 'lucide-react'
+import { Building2, FileSignature, Home, LayoutGrid, LogOut, Settings, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Navigate, NavLink, Outlet } from 'react-router'
 import { Campanita } from '@/components/aldia/Campanita'
@@ -31,6 +31,8 @@ export function Layout() {
   ]
   const gestion: ItemNav[] = [
     { a: '/servicios', texto: t('nav.servicios'), icono: LayoutGrid, visible: !!o.org },
+    { a: `/s/${o.servicioActual?.id}/definicion`, texto: t('nav.definicion'), icono: FileSignature,
+      visible: !!o.servicioActual && o.puede('nivel1', 'V', o.servicioActual.id) },
     { a: '/org/usuarios', texto: t('nav.usuarios'), icono: Users, visible: o.puede('organizacion', 'V') },
     { a: '/org/configuracion', texto: t('nav.configuracion'), icono: Settings, visible: o.puede('organizacion', 'V') },
   ]
@@ -52,7 +54,7 @@ export function Layout() {
       <div className="flex min-h-dvh flex-col pb-20 md:pb-0">
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur md:px-8">
           <Logo tamano={26} className="md:hidden" />
-          <div className="ml-auto flex items-center gap-1 md:ml-0 md:flex-1">
+          <div className="flex min-w-0 flex-1 items-center gap-1">
             {o.org && o.servicios.length > 0 && <SelectorServicio />}
             <div className="ml-auto flex items-center gap-1">
               <Campanita />
@@ -129,7 +131,7 @@ function SelectorServicio() {
   const o = useOrganizacion()
   return (
     <Select value={o.servicioActual?.id ?? ''} onValueChange={(v) => o.elegirServicio(v || null)}>
-      <SelectTrigger aria-label={t('nav.servicio_actual')} className="h-11 w-full max-w-72 bg-card">
+      <SelectTrigger aria-label={t('nav.servicio_actual')} className="h-11 w-full min-w-0 max-w-72 bg-card">
         <SelectValue placeholder={t('nav.sin_servicio')} />
       </SelectTrigger>
       <SelectContent>
