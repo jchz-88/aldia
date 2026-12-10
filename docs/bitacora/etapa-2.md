@@ -29,8 +29,9 @@ Prueba de cierre: un pliego ficticio cargado y aprobado abre el nivel 2 y genera
 
 Definición de terminado: migraciones aplicadas en local; RLS en todas las tablas y aislamiento en verde (pgTAP 124); Vitest 16 y Playwright 14 en verde; pantalla probada en escritorio y celular con Administración, Dirección, PM y agente; textos en `es-AR.json`; bitácora y `CLAUDE.md` actualizados.
 
+**Demo:** con OK de JC, `supabase db push --remote` aplicó las dos migraciones de la etapa en `aldia-demo` (sin semilla); `migration list --remote` coincide con local.
+
 Pendientes que pasan a etapas siguientes:
-- Aplicar las migraciones `20261209224815_nivel1_definicion` y `20261209224945_servicio_transicion` en `aldia-demo` con `supabase db push --remote` (con OK de JC).
 - Etapa 3: edición de `indicadores` en el nivel 2 (políticas de escritura), compuertas N2 y N3, suspender y finalizar en `app.servicio_transicion`, y comparar `requisitos_dotacion` con la dotación real (`v_dotacion`).
 - Las filas de una adenda siguen editables después de cargadas (no se congelan): evaluar un circuito de aprobación de adendas si hace falta.
 - El archivo de un documento se adjunta solo mientras la fila es editable: después de aprobar N1 no se suman archivos al pliego.
