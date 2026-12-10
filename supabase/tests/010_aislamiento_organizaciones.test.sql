@@ -3,7 +3,7 @@
 -- public que tienen organizacion_id, así que cada tabla nueva entra sola en la prueba.
 -- Datos ficticios.
 begin;
-select plan(40);
+select plan(44);
 
 -- ---------------------------------------------------------------------------
 -- Utilidades de la prueba
@@ -115,7 +115,7 @@ select current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid
   from public.requisitos r join public.normas n on n.id = r.norma_id
  where n.codigo = 'ISO9001:2026' and r.clausula = '8.2';
 insert into public.catalogos (organizacion_id, catalogo, valor)
-values (current_setting('test.org_b')::uuid, 'canal', 'Teléfono');
+values (current_setting('test.org_b')::uuid, 'canal', 'WhatsApp');
 insert into public.parametros (organizacion_id, clave, valor_num)
 values (current_setting('test.org_b')::uuid, 'dia_corte', 25);
 insert into public.feriados (organizacion_id, fecha, nombre)
@@ -139,6 +139,23 @@ select organizacion_id, servicio_id, id, 'Agente de mesa', 4
   from public.obligaciones where servicio_id = current_setting('test.srv_b1')::uuid;
 select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'enviar_revision');
 select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'aprobar_n1');
+-- Nivel 2 de B: el PM arma la construcción.
+insert into public.puestos (organizacion_id, nombre) values (current_setting('test.org_b')::uuid, 'Agente de mesa');
+insert into public.competencias (organizacion_id, nombre) values (current_setting('test.org_b')::uuid, 'Atención al usuario');
+insert into public.puesto_competencias (organizacion_id, puesto_id, competencia_id, nivel_requerido)
+select current_setting('test.org_b')::uuid, p.id, c.id, 2
+  from public.puestos p, public.competencias c where p.organizacion_id = current_setting('test.org_b')::uuid
+   and c.organizacion_id = current_setting('test.org_b')::uuid;
+insert into public.turnos (organizacion_id, servicio_id, nombre, dias, hora_desde, hora_hasta)
+values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, 'Mañana', '{1,2,3,4,5}', '08:00', '14:00');
+insert into public.catalogo_servicios (organizacion_id, servicio_id, nombre, canal)
+values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, 'Alta de usuarios', 'Portal de autogestión');
+insert into public.plan_transicion (organizacion_id, servicio_id, titulo)
+values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, 'Capacitar al equipo');
+update public.requisitos_dotacion
+   set puesto_id = (select id from public.puestos where organizacion_id = current_setting('test.org_b')::uuid),
+       turno_id = (select id from public.turnos where servicio_id = current_setting('test.srv_b1')::uuid)
+ where servicio_id = current_setting('test.srv_b1')::uuid;
 
 -- ---------------------------------------------------------------------------
 -- Control positivo: B ve lo suyo en todas las tablas con organizacion_id
@@ -234,6 +251,19 @@ select is(pg_temp.filas_afectadas(
 select throws_ok(
   $$ select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'aprobar_n1') $$,
   '42501', null, 'A no mueve el circuito de un servicio de B');
+
+select throws_ok(
+  $$ insert into public.puestos (organizacion_id, nombre) values (current_setting('test.org_b')::uuid, 'Intruso') $$,
+  '42501', null, 'A no crea puestos en B');
+select is(pg_temp.filas_afectadas(
+  $$ update public.turnos set nombre = 'Cambiado por A' where organizacion_id = current_setting('test.org_b')::uuid $$),
+  0, 'A no modifica turnos de B');
+select is(pg_temp.filas_afectadas(
+  $$ update public.requisitos_dotacion set puesto_id = null where organizacion_id = current_setting('test.org_b')::uuid $$),
+  0, 'A no cambia el mapeo de dotación de B');
+select throws_ok(
+  $$ select app.tarea_transicion((select id from public.plan_transicion limit 1), 'hecha') $$,
+  'P0002', null, 'A no mueve tareas del plan de transición de B (ni las encuentra)');
 
 select is(pg_temp.filas_afectadas(
   $$ update public.servicios set nombre = 'Cambiado por A' where organizacion_id = current_setting('test.org_b')::uuid $$),

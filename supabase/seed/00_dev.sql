@@ -71,10 +71,9 @@ insert into public.equipos (organizacion_id, servicio_id, nombre) values
   (current_setting('dev.austral')::uuid, current_setting('dev.logistica')::uuid, 'Turno mañana'),
   (current_setting('dev.austral')::uuid, current_setting('dev.logistica')::uuid, 'Turno tarde');
 
+-- El catálogo «canal» viene por defecto (Etapa 3); la organización suma uno propio.
 insert into public.catalogos (organizacion_id, catalogo, valor, orden) values
-  (current_setting('dev.austral')::uuid, 'canal', 'Teléfono', 1),
-  (current_setting('dev.austral')::uuid, 'canal', 'Correo', 2),
-  (current_setting('dev.austral')::uuid, 'canal', 'Portal de autogestión', 3);
+  (current_setting('dev.austral')::uuid, 'canal', 'WhatsApp', 6);
 
 insert into public.feriados (organizacion_id, fecha, nombre) values
   (current_setting('dev.austral')::uuid, '2027-01-01', 'Año nuevo'),
