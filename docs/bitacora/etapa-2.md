@@ -22,4 +22,15 @@ Prueba de cierre: un pliego ficticio cargado y aprobado abre el nivel 2 y genera
 - Playwright `tests/e2e/definicion.e2e.ts` (7 casos): el PM ve la definición sin poder cargarla ni enviarla; un agente no tiene enlace a la definición de su servicio; y la prueba de cierre en serie: Administración adjunta un archivo al pliego (fila en `adjuntos`, subida a Storage y lectura por URL firmada: cubre las políticas de Storage pendientes desde la Etapa 1) y envía; Dirección observa; Administración corrige y reenvía; Dirección aprueba N1 (nivel 2 habilitado, 3 indicadores, dos rondas en el historial); lo aprobado queda congelado y una adenda exige vigencia. El circuito deja Logística aprobada: correr `npm run db:reset` antes.
 - **Error resuelto:** en Chromium sin interfaz, el PDF abierto con la URL firmada se descarga en vez de navegar, y la ventana queda en blanco. La prueba verifica la respuesta de la firma y lee el archivo con esa URL.
 - Suite completa en local: pgTAP 124, Vitest 16, Playwright 14 (escritorio y celular), lint sin errores y build en verde.
-- Pendiente para cerrar: prueba de cierre de JC y, con su OK, `supabase db push --remote` de las dos migraciones a `aldia-demo`.
+
+## Cierre
+
+**Prueba de cierre aprobada por JC el 09/12/2026**, en local con la semilla de desarrollo: el pliego ficticio de Logística del Sur se envía a revisión, Dirección lo observa, se corrige y reenvía, y al aprobar N1 el servicio pasa a En construcción, se abre el nivel 2 y se generan los indicadores desde los ANS. Lo aprobado queda congelado y los cambios entran por adenda.
+
+Definición de terminado: migraciones aplicadas en local; RLS en todas las tablas y aislamiento en verde (pgTAP 124); Vitest 16 y Playwright 14 en verde; pantalla probada en escritorio y celular con Administración, Dirección, PM y agente; textos en `es-AR.json`; bitácora y `CLAUDE.md` actualizados.
+
+Pendientes que pasan a etapas siguientes:
+- Aplicar las migraciones `20261209224815_nivel1_definicion` y `20261209224945_servicio_transicion` en `aldia-demo` con `supabase db push --remote` (con OK de JC).
+- Etapa 3: edición de `indicadores` en el nivel 2 (políticas de escritura), compuertas N2 y N3, suspender y finalizar en `app.servicio_transicion`, y comparar `requisitos_dotacion` con la dotación real (`v_dotacion`).
+- Las filas de una adenda siguen editables después de cargadas (no se congelan): evaluar un circuito de aprobación de adendas si hace falta.
+- El archivo de un documento se adjunta solo mientras la fila es editable: después de aprobar N1 no se suman archivos al pliego.
