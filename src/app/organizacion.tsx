@@ -137,3 +137,11 @@ export function useOrganizacion() {
   if (!c) throw new Error('useOrganizacion fuera de OrganizacionProvider')
   return c
 }
+
+/** Entrar a un servicio por enlace lo deja como servicio actual (el menú y el selector lo siguen). */
+export function useSincronizarServicio(servicio: string | undefined) {
+  const { servicioActual, servicios, elegirServicio } = useOrganizacion()
+  useEffect(() => {
+    if (servicio && servicioActual?.id !== servicio && servicios.some((x) => x.id === servicio)) elegirServicio(servicio)
+  }, [servicio, servicioActual?.id, servicios, elegirServicio])
+}

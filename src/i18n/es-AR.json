@@ -751,7 +751,10 @@
         "por_vencer": "Por vencer",
         "vencida": "Vencida",
         "sin_vencimiento": "No vence"
-      }
+      },
+      "adjuntar": "Adjuntar certificado",
+      "quitar_archivo": "Quitar {{archivo}}",
+      "archivo_quitado": "Listo, el archivo quedó dado de baja."
     },
     "competencias": {
       "evaluar": "Evaluar competencia",

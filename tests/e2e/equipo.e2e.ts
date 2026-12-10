@@ -83,4 +83,11 @@ test('un agente ve solo su ficha en Equipo', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Ana Agente' })).toBeVisible()
   await expect(page.getByText('Con brecha')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Evaluar' })).toHaveCount(0)
+
+  // La persona adjunta el certificado de su propia certificación.
+  await page.locator('input[type=file][data-certificacion]').first().setInputFiles({
+    name: 'mi-certificado.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 ficticio'),
+  })
+  await expect(page.getByText('Archivo adjuntado.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'mi-certificado.pdf', exact: true })).toBeVisible()
 })

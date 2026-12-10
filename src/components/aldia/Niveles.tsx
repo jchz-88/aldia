@@ -1,7 +1,6 @@
 import { Lock } from 'lucide-react'
-import { useEffect } from 'react'
 import { Link } from 'react-router'
-import { useOrganizacion } from '@/app/organizacion'
+import { useOrganizacion, useSincronizarServicio } from '@/app/organizacion'
 import { nivelHabilitado } from '@/features/definicion/reglas'
 import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
@@ -12,12 +11,8 @@ const MODULOS = { 1: 'nivel1', 2: 'nivel2', 3: 'nivel3' } as const
 /** Los tres niveles del servicio: candado con motivo si no está habilitado, enlace si se puede entrar. */
 export function Niveles({ servicio, estado, actual }: { servicio: string; estado: string; actual: 1 | 2 | 3 }) {
   const o = useOrganizacion()
-  const { servicioActual, servicios, elegirServicio } = o
   const niveles = [1, 2, 3] as const
-  // Entrar a un servicio por enlace lo deja como servicio actual (menú y selector lo siguen).
-  useEffect(() => {
-    if (servicioActual?.id !== servicio && servicios.some((x) => x.id === servicio)) elegirServicio(servicio)
-  }, [servicio, servicioActual?.id, servicios, elegirServicio])
+  useSincronizarServicio(servicio)
   return (
     <ol className="mb-4 grid gap-2 sm:grid-cols-3" aria-label={t('nivel1.niveles')}>
       {niveles.map((n) => {

@@ -1,5 +1,5 @@
-import { ArrowLeft, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowLeft, Paperclip, Plus, X } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { Cargando } from '@/components/aldia/Cargando'
@@ -8,14 +8,16 @@ import { EstadoVacio } from '@/components/aldia/EstadoVacio'
 import { AccionesFila, Dato, Fila, Seccion } from '@/components/aldia/Ficha'
 import { Hero } from '@/components/aldia/Hero'
 import { Button } from '@/components/ui/button'
-import { useOrganizacion } from '@/app/organizacion'
+import { useOrganizacion, useSincronizarServicio } from '@/app/organizacion'
 import { useBaja, useCompetencias, useEquipos, usePuestoCompetencias, usePuestos } from '@/features/construccion/hooks'
-import { useServicio } from '@/features/definicion/hooks'
+import { abrirArchivo, useServicio } from '@/features/definicion/hooks'
 import { t } from '@/i18n'
 import { formatoFecha } from '@/lib/fechas'
 import { mensajeError } from '@/lib/supabase'
 import { CertificacionDialogo, EvaluacionDialogo } from './Dialogos'
-import { useCertificaciones, useEvaluaciones, useMiembros, useUsuario } from './hooks'
+import {
+  useArchivosCertificaciones, useCertificaciones, useEvaluaciones, useMiembros, useQuitarArchivo, useSubirArchivoCertificacion, useUsuario,
+} from './hooks'
 import { brecha, modoNivel3, nivelActual, nombreDe, ordenCertificacion } from './reglas'
 
 const alError = { onError: (e: unknown) => toast.error(mensajeError(e)) }
@@ -24,6 +26,7 @@ const TONO_BRECHA = { cumple: 'ok', brecha: 'error', sin_evaluar: 'neutro' } as 
 export function Persona() {
   const { id = '', uid = '' } = useParams()
   const o = useOrganizacion()
+  useSincronizarServicio(id)
   const servicio = useServicio(id)
   const usuario = useUsuario(uid)
   const miembros = useMiembros(id)
@@ -34,6 +37,8 @@ export function Persona() {
   const evaluaciones = useEvaluaciones(id, uid)
   const certs = useCertificaciones(id, [uid])
   const bajaCert = useBaja('certificaciones_persona')
+  const archivos = useArchivosCertificaciones(uid, (certs.data ?? []).map((c) => c.id!).filter(Boolean))
+  const quitar = useQuitarArchivo()
   const [dCert, setDCert] = useState<{ abierto: boolean; fila?: { id: string } & Record<string, unknown> }>({ abierto: false })
   const [dEval, setDEval] = useState<{ abierto: boolean; competencia?: string }>({ abierto: false })
 
@@ -127,6 +132,23 @@ export function Persona() {
                     c.vence ? t('nivel3.certificaciones.vence_el', { fecha: formatoFecha(c.vence) }) : t('nivel3.certificaciones.estados.sin_vencimiento'),
                   ].filter(Boolean).join(' · ')}
                 </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {(archivos.data ?? []).filter((a) => a.ref_id === c.id).map((a) => (
+                    <span key={a.id} className="inline-flex items-center">
+                      <Button variant="outline" size="sm" className="h-9"
+                        onClick={() => abrirArchivo(a.ruta_storage).catch((e) => toast.error(mensajeError(e)))}>
+                        <Paperclip /> {a.nombre}
+                      </Button>
+                      {editaCerts && c.activo && (
+                        <Button variant="ghost" size="icon" className="size-9" aria-label={t('nivel3.certificaciones.quitar_archivo', { archivo: a.nombre })}
+                          onClick={() => quitar.mutate(a.id, { onSuccess: () => toast.success(t('nivel3.certificaciones.archivo_quitado')), ...alError })}>
+                          <X />
+                        </Button>
+                      )}
+                    </span>
+                  ))}
+                  {editaCerts && c.activo && <SubirArchivoCertificacion certificacion={c.id!} />}
+                </div>
               </Fila>
             ))}
           </ul>
@@ -155,6 +177,27 @@ export function Persona() {
       <CertificacionDialogo servicio={s.id} usuario={uid} abierto={dCert.abierto} fila={dCert.fila} onCerrar={() => setDCert({ abierto: false })} />
       <EvaluacionDialogo servicio={s.id} usuario={uid} abierto={dEval.abierto} competencia={dEval.competencia}
         competencias={opcionesComp} onCerrar={() => setDEval({ abierto: false })} />
+    </>
+  )
+}
+
+function SubirArchivoCertificacion({ certificacion }: { certificacion: string }) {
+  const subir = useSubirArchivoCertificacion()
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <input ref={input} type="file" className="sr-only" tabIndex={-1} aria-hidden="true" data-certificacion={certificacion}
+        accept=".pdf,.png,.jpg,.jpeg"
+        onChange={(e) => {
+          const archivo = e.target.files?.[0]
+          e.target.value = ''
+          if (!archivo) return
+          if (archivo.size > 20 * 1024 * 1024) { toast.error(t('nivel1.documentos.muy_grande')); return }
+          subir.mutate({ certificacion, archivo }, { onSuccess: () => toast.success(t('nivel1.documentos.subido')), ...alError })
+        }} />
+      <Button variant="ghost" size="sm" className="h-9" disabled={subir.isPending} onClick={() => input.current?.click()}>
+        <Plus /> {subir.isPending ? t('comun.cargando') : t('nivel3.certificaciones.adjuntar')}
+      </Button>
     </>
   )
 }
