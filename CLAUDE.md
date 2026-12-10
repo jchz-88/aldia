@@ -43,7 +43,7 @@ Windows, carpeta del repositorio `C:\Users\User1\Documents\PortalMDA`. Node.js, 
 
 ## Etapa actual
 
-**Etapa 4 · Motor de acciones** (ver `docs/PLAN.md` §13, §5.6, §7.2, §8 pantallas 10 a 15 y §9). Etapa 3 cerrada y aprobada por JC el 09/12/2026 (bitácora `docs/bitacora/etapa-3.md`). Al cerrar cada etapa, actualizá esta sección.
+**Etapa 4 · Motor de acciones** (ver `docs/PLAN.md` §13, §5.6, §7.2, §8 pantallas 10 a 15, §9 y **§17.1 y §17.2**, incorporaciones del 10/12/2026). Etapa 3 cerrada y aprobada por JC el 09/12/2026 (bitácora `docs/bitacora/etapa-3.md`). Al cerrar cada etapa, actualizá esta sección.
 
 ## Lo que ya existe (Etapa 1)
 

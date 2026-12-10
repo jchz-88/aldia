@@ -16,6 +16,7 @@ AlDía es una plataforma web y móvil (PWA) para que un proveedor de mesa de ayu
 4. **Cada etapa cierra con una prueba de cierre** (sección 13) que JC aprueba como PM/QA. No se avanza sin aprobarla.
 5. **Errores y cambios:** cada chat registra lo que cambia en `docs/bitacora/<etapa>.md` (fecha, qué, por qué). Una decisión que afecta a otras etapas se anota además en `docs/decisiones.md` y, si cambia el alcance, se actualiza este plan.
 6. **Forma de trabajo:** español rioplatense, opciones A/B/C antes de una decisión grande, migraciones SQL versionadas, nada se toca a mano en la base de producción.
+7. **Incorporaciones posteriores:** la sección 17 suma lo acordado el 10/12/2026 a partir del análisis de los portales en Power Platform. Cada etapa lee también su parte de la sección 17.
 
 ---
 
@@ -52,6 +53,13 @@ Auditorías internas del SGC completas (programa, checklist, hallazgos), revisi�
 | DT-06 | TypeScript en todo el proyecto | 24/11/2026 |
 | DT-07 | Construcción con Claude Code en la PC de JC, un chat por etapa o módulo | 24/11/2026 |
 | DT-08 | Importación de tickets genérica con mapeo de columnas y plantillas por herramienta | 24/11/2026 |
+| DT-09 | Procesos livianos y perfil Dueño de proceso en la Etapa 7 (D-023) | 10/12/2026 |
+| DT-10 | Configuración separada en Configuración de la organización y Estructura del SGC (D-024) | 10/12/2026 |
+| DT-11 | Pantalla de inicio por perfil y enlaces directos desde avisos y correos, en la Etapa 4 (D-025) | 10/12/2026 |
+| DT-12 | Avisos por campanita y correo en el MVP; Teams por webhook al backlog (D-026) | 10/12/2026 |
+| DT-13 | Masivos en la Etapa 6; rutinas, licencias y cronograma al backlog; horas extras fuera (D-027) | 10/12/2026 |
+| DT-14 | Estadísticas sin exponer a nadie: el agente ve solo los totales de su grupo (D-028) | 10/12/2026 |
+| DT-15 | Mejoras de experiencia de uso por etapa (sección 17, D-029) | 10/12/2026 |
 
 ---
 
@@ -523,3 +531,62 @@ Claude Code hace el resto: estructura del repositorio, configuración, primer de
 | DP-05 | Reglas de fortalezas y debilidades de las devoluciones | Etapa 5 | Las del modelo de Devoluciones (F1–F4, D1–D5), redactadas de nuevo |
 | DP-06 | Escalas: gravedad de eventos, niveles de competencia, ponderación de grillas | Etapas 3 a 5 | Las del plan del SGC (D-07) |
 | DP-07 | Texto completo de los requisitos de ISO 9001:2026 e ISO/IEC 20000-1 | Etapa 1 | Solo número de cláusula, título y un resumen propio: el texto de la norma tiene derechos de autor y no se copia |
+| DP-08 | Ajustes del sistema visual: colores de estado duros, marcas de borde, códigos en monoespaciada, modo oscuro por usuario y uso de emojis | Antes de la Etapa 5 | Se revisa con JC; hasta entonces sigue «Pulso» como está en el kit |
+
+---
+
+## 17. Incorporaciones del 10/12/2026
+
+Surgen del análisis de los portales de Mesa de Ayuda y Soporte Técnico y del SGC Digital construidos en Power Platform. Se toman **ideas de uso y de producto**, no código, datos ni textos. Lo que figura acá manda sobre las secciones anteriores cuando las contradice.
+
+### 17.1 Transversal (desde la Etapa 4)
+
+- **Mapa de etapas en toda ficha con circuito** (acción, evento, documento, devolución, servicio): el circuito arriba, la etapa actual marcada («estás acá»), quién actúa ahora y un panel **«Qué sigue»** con el próximo paso y su vencimiento.
+- **Bandejas:** toda la fila es clickeable; marcas de vencimiento en el borde izquierdo (vencido, vence pronto, en curso); «Copiar a Excel» en las tablas principales.
+- **Mis pendientes** agrupado en **Vencidos · Esta semana · Próximos**, con pestañas iguales y la acción concreta de cada fila (Leer, Revisar, Aprobar, Verificar, Responder…). Cada etapa suma sus fuentes de pendientes.
+- **Enlaces directos:** cada aviso y cada correo lleva a su ficha (`/r/<entidad>/<id>`), resolviendo el servicio y los permisos; si no hay permiso, mensaje claro, sin error.
+- **Pantalla de inicio por perfil** (D-025): columna `pantalla_inicio` en la configuración de perfiles; si no hay, Inicio.
+- **Modo prueba de avisos:** con `parametros.correo_prueba` cargado, todos los correos van a esa casilla con una línea que indica el destinatario real.
+- **Configuración dividida** (D-024): **Configuración de la organización** (usuarios, perfiles y permisos, plantillas de aviso, parámetros técnicos, registro de cambios) y **Estructura del SGC** (procesos, normas y requisitos aplicables, reglas y plazos, feriados, catálogos). Se reordena en la Etapa 4 y se completa con procesos en la Etapa 7.
+- **Importar desde Excel con vista previa:** patrón reutilizable (copiar encabezados, pegar filas, validación por fila con nivel en colores, importar las válidas). Primero para documentos (Etapa 7); se ofrece también para usuarios y miembros.
+
+### 17.2 Etapa 4 · Motor de acciones
+
+- Todo lo de 17.1 que aplica: mapa de etapas y «Qué sigue» en la ficha de acción y de evento, Mis pendientes agrupado, marcas, enlaces directos, inicio por perfil, modo prueba, configuración dividida.
+- Pendientes de la Etapa 3: avisos de certificaciones y dotación por correo, y `app.revision_diaria()` integrado al job `vencimientos`.
+
+### 17.3 Etapa 5 · Calidad operativa
+
+- **Privacidad de estadísticas** (D-028): el agente ve sus datos y los totales de su grupo; nunca los incumplimientos individuales de otros. Coordinadores y supervisores ven por persona dentro de su alcance.
+- **Importación:** rechaza un período con devoluciones publicadas; versiona corridas y reemplaza solo lo no publicado; supervisores, coordinadores e inactivos quedan solo como registro; aviso si llega el día de lectura y no hay archivo.
+- **Devoluciones:** comentario del técnico por ticket incumplido, reabrir con motivo obligatorio, reunión con invitación de calendario (`.ics` por correo, sin depender de Teams), PDF en cada cierre, **Asignar curso** desde la devolución (se completa en la Etapa 6).
+- **Grillas versionadas:** la vigente solo edita definiciones; los cambios van a una versión borrador que al publicar valida que los pesos sumen 100 y que no haya códigos repetidos, con motivo.
+- **Evaluación:** todo arranca en «Cumple», comentario obligatorio en ítems críticos, nota en vivo, borrador, plazo de corrección configurable (`parametros.horas_correccion`), **Crear feedback** desde un crítico con los datos precargados.
+- **Feedback:** control de reincidencia (mismo tipo de error en la ventana configurada), pausar y reanudar, seguimiento a 30 días que puede abrir un alta por reincidencia.
+- **Panel de evaluaciones:** avance de la cuota del período con «esperado a hoy».
+- **Opcional, si el tiempo da:** muestreo automático de interacciones a evaluar desde los tickets importados (cuota por agente, sorteo reproducible con semilla). Si no entra, va al backlog.
+
+### 17.4 Etapa 6 · Personas, comunicación y academia
+
+- **Masivos** (D-027): aviso urgente de caída de servicio con incidente, servicio afectado, inicio, guion para el operador, **actualizaciones numeradas** y **cierre con duración**. Franja «Masivo en curso» en el Inicio y en la campanita. Modo prueba que envía solo a destinatarios de prueba.
+- **Lectura de avisos:** cumplimiento por aviso, por persona y por equipo contra una meta (`parametros.meta_lectura_pct`, por defecto 90).
+- **Academia:**
+  - banco de preguntas por módulo y por curso, preguntas al azar y opciones barajadas, con pesos;
+  - intentos máximos por ciclo y bloqueo, con **intervención** del gestor para habilitar un nuevo ciclo;
+  - nueva versión de un curso con copia del contenido y reenvío a quienes corresponda;
+  - **Solicitar curso** desde el catálogo, con aprobación o rechazo con motivo;
+  - **ritmo** de cada asignación: al día, atrasado, sin actividad, sin ingresar, vencido, completado;
+  - asignación desde una brecha de competencia o desde una devolución.
+- **Mi recorrido:** línea de tiempo de solo lectura en la ficha de la persona (cursos, auditorías, feedbacks cerrados, 1:1, acuerdos, reconocimientos, check-in).
+
+### 17.5 Etapa 7 · Documentos y SGC
+
+- **Procesos** (D-023): tabla `procesos` (organización, nombre, codigo_prefijo, categoría Estratégico/Operativo/Apoyo, dueno_id, descripción, activo). Documentos, indicadores y acciones pueden apuntar a un proceso. Nuevo perfil **Dueño de proceso** (suma a la lista cerrada de perfiles, D-009) con G sobre lo de su proceso.
+- **Documentos:** pestañas Vigentes (incluye los que están en actualización, marcados), En curso, Externos, Dados de baja y Todos; por fila, las **barritas del circuito** y lecturas acusadas sobre asignadas; relaciones padre e hijos y requisitos que respalda; revisión periódica con aviso antes de vencer y semanal una vez vencido; recordatorio semanal de lecturas atrasadas; **importar la lista maestra desde Excel** (17.1).
+- **Inicio:** cumplimiento por cláusula con barras y umbrales configurables (`parametros.umbral_cumplimiento_ok`, `umbral_cumplimiento_alerta`).
+- **Estructura del SGC** completa (17.1) con la pestaña Procesos.
+
+### 17.6 Al backlog
+
+Rutinas y Mis tareas (tareas recurrentes por puesto con aceptación del instructivo), licencias que corren plazos, cronograma presencial y remoto, reportes del cliente con calibración (para el portal del cliente), asistente guiado tipo chat, avisos a Teams por webhook, guías en video por pantalla. Horas extras queda fuera del producto (cálculo de pago).
+
