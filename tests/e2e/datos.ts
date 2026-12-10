@@ -5,6 +5,9 @@ export const CONTRASENA_DEV = 'aldia-dev-2026'
 
 export const CUENTAS = {
   adminAustral: 'admin@austral.test',
+  direccion: 'direccion@austral.test',
+  administracion: 'administracion@austral.test',
+  pm: 'pm@austral.test',
   doble: 'doble@austral.test',
   agente: 'agente@austral.test',
   adminBoreal: 'admin@boreal.test',
