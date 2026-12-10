@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useSesion } from '@/app/sesion'
-import { puede as puedeRegla, type Asignacion, type Modulo, type Permiso, type Verbo } from '@/lib/permisos'
+import { puede as puedeRegla, veMasQueLoPropio, type Asignacion, type Modulo, type Permiso, type Verbo } from '@/lib/permisos'
 import { rpc, sinError, supabase } from '@/lib/supabase'
 
 export type Organizacion = { id: string; nombre: string }
@@ -21,6 +21,8 @@ type ContextoOrg = {
   elegirServicio: (id: string | null) => void
   /** ¿Puede <verbo> en <modulo> en la organización actual (y el servicio, si se indica)? */
   puede: (modulo: Modulo, verbo: Verbo, servicio?: string | null) => boolean
+  /** ¿Ve el módulo más allá de lo propio? (falso para agente y cliente). */
+  veTodo: (modulo: Modulo, servicio?: string | null) => boolean
 }
 
 const Contexto = createContext<ContextoOrg | null>(null)
@@ -121,6 +123,7 @@ export function OrganizacionProvider({ children }: { children: ReactNode }) {
       servicioActual,
       elegirServicio,
       puede: (modulo, verbo, servicio = null) => !!org && puedeRegla(asig, perm, org.id, servicio, modulo, verbo),
+      veTodo: (modulo, servicio = null) => !!org && veMasQueLoPropio(asig, perm, org.id, servicio, modulo),
     }
   }, [uid, usuario.isPending, usuario.data, organizaciones.isPending, asignaciones.isPending, asignaciones.data,
       esOperador.isPending, esOperador.data, permisos.isPending, permisos.data, lista, org, elegirOrg,

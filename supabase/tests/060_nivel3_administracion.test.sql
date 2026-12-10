@@ -70,13 +70,13 @@ insert into public.asignaciones (usuario_id, perfil, organizacion_id, servicio_i
 values ('00000000-0000-0000-0000-0000000000e4', 'pm', current_setting('test.org')::uuid, current_setting('test.srv')::uuid, null),
        ('00000000-0000-0000-0000-0000000000e5', 'supervisor', current_setting('test.org')::uuid, current_setting('test.srv')::uuid, null),
        ('00000000-0000-0000-0000-0000000000e6', 'tl', current_setting('test.org')::uuid, current_setting('test.srv')::uuid,
-        (select id from public.equipos where nombre = 'Equipo mañana')),
+        (select id from public.equipos where nombre = 'Equipo mañana' and servicio_id = current_setting('test.srv')::uuid)),
        ('00000000-0000-0000-0000-0000000000e7', 'agente', current_setting('test.org')::uuid, current_setting('test.srv')::uuid, null),
        ('00000000-0000-0000-0000-0000000000e8', 'agente', current_setting('test.org')::uuid, current_setting('test.srv')::uuid, null),
        ('00000000-0000-0000-0000-0000000000e9', 'rrhh', current_setting('test.org')::uuid, null, null);
 
-select set_config('test.manana', (select id::text from public.equipos where nombre = 'Equipo mañana'), true);
-select set_config('test.tarde', (select id::text from public.equipos where nombre = 'Equipo tarde'), true);
+select set_config('test.manana', (select id::text from public.equipos where nombre = 'Equipo mañana' and servicio_id = current_setting('test.srv')::uuid), true);
+select set_config('test.tarde', (select id::text from public.equipos where nombre = 'Equipo tarde' and servicio_id = current_setting('test.srv')::uuid), true);
 select set_config('test.agente', (select id::text from public.puestos where nombre = 'Agente de mesa'), true);
 select set_config('test.superv', (select id::text from public.puestos where nombre = 'Supervisor'), true);
 
