@@ -61,3 +61,18 @@ Prueba de cierre: un servicio pasa a «En operación» con su equipo; la dotaci�
 - Ficha de persona: «Adjuntar certificado» (PDF o imagen, hasta 20 MB), abrir con enlace firmado y quitar (baja lógica). La ficha también deja el servicio como actual (`useSincronizarServicio`, que ahora usan Niveles y Persona).
 - Pruebas: nueva `080_adjuntos_certificaciones` (11 casos: la persona y RRHH adjuntan, otro agente y otra organización no ven ni tocan, sin servicio, certificación inexistente, documentos del nivel 1 sin cambios). Playwright: el agente adjunta el certificado de su certificación. **239 pgTAP, 31 Vitest y 19 Playwright en verde en local.** Verificado en el navegador: subir, abrir (contenido correcto) y quitar.
 - Demo: migración `20261210022202_adjuntos_certificaciones` subida a `aldia-demo` con OK de JC (09/12/2026); la demo queda al día con las migraciones del repositorio.
+
+## Cierre
+
+**Prueba de cierre aprobada por JC el 09/12/2026**, en local con la semilla de desarrollo: Soporte Clínica Norte llega con N1 y N2 aprobadas y su equipo cargado; el PM ve la dotación faltante (3 de 4) y pasa el servicio a En operación con el mínimo del 60 %; la certificación vencida del líder se ve en el equipo y en su ficha y avisa al PM y al líder; el agente solo ve su ficha y adjunta su certificado.
+
+Definición de terminado: migraciones aplicadas en local; RLS en todas las tablas y aislamiento en verde (pgTAP 239); Vitest 31 y Playwright 19 en verde; pantallas probadas en escritorio y celular con PM, agente y Dirección; textos en `es-AR.json`; decisiones D-015 a D-022; bitácora y `CLAUDE.md` actualizados.
+
+**Demo:** con OK de JC, `supabase db push --remote` aplicó las cuatro migraciones de la etapa en `aldia-demo` (sin semilla); la lista remota coincide con la local. Las pantallas llegan a la demo web al fusionar en `main`.
+
+Pendientes que pasan a etapas siguientes:
+- Etapa 4: avisos de certificaciones y dotación por correo, e integrar `app.revision_diaria()` al job `vencimientos`.
+- Etapas 5 y 6: cursos, auditorías y acuerdos en la ficha de persona; un curso asignado por una brecha de competencia.
+- Etapa 8: la semilla de la demo (PLAN §14) invierte los estados de la semilla de desarrollo (Logística en operación, Clínica en construcción).
+- Detalles de terminación: mostrar el motivo de la suspensión en la franja del servicio; textos con «persona(s)».
+- `current_date` de la base es UTC: las fechas por defecto cargadas de noche (después de las 21 h) caen al día siguiente; la app manda la fecha local donde importa.
