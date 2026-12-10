@@ -23,6 +23,12 @@ export type Database = {
 "capa_perfil":
 { Args: { "perfil": string }; Returns: number
                            },
+"checklist_n2":
+{ Args: { "servicio": string }; Returns: Json
+                           },
+"checklist_n3":
+{ Args: { "servicio": string }; Returns: Json
+                           },
 "comparte_organizacion":
 { Args: { "otro": string }; Returns: boolean
                            },
@@ -34,6 +40,14 @@ export type Database = {
                            },
 "documento_es_adenda":
 { Args: { "documento": string }; Returns: boolean
+                           },
+"dotacion_servicio":
+{ Args: { "servicio": string }; Returns: {
+              "exigida": number,"faltante": number,"organizacion_id": string,"puesto_id": string,"puesto_nombre": string,"real": number,"servicio_id": string,"turno_id": string,"turno_nombre": string
+            }[]
+                           },
+"dotacion_visible":
+{ Args: { "servicio": string }; Returns: Record<string, unknown>[]
                            },
 "equipos_visibles":
 { Args: { "servicio": string }; Returns: string[]
@@ -52,6 +66,9 @@ export type Database = {
                            },
 "estado_certificacion":
 { Args: { "org": string,"vence": string }; Returns: string
+                           },
+"exigir_checklist":
+{ Args: { "lista": Json,"titulo": string }; Returns: undefined
                            },
 "generar_indicador":
 { Args: { "ans_id": string }; Returns: string
@@ -87,6 +104,9 @@ export type Database = {
 "motivo_nivel3_bloqueado":
 { Args: { "servicio": string }; Returns: string
                            },
+"nombre_estado_servicio":
+{ Args: { "estado": string }; Returns: string
+                           },
 "nombre_perfil":
 { Args: { "perfil": string }; Returns: string
                            },
@@ -108,6 +128,9 @@ export type Database = {
 "perfiles_lo_propio":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
+"pms_servicio":
+{ Args: { "org": string,"servicio": string }; Returns: string[]
+                           },
 "puede":
 { Args: { "modulo": string,"org": string,"servicio": string,"verbo": string }; Returns: boolean
                            },
@@ -122,6 +145,15 @@ export type Database = {
                            },
 "registrar_historial":
 { Args: { "accion": string,"detalle"?: Json,"entidad": string,"estado_anterior"?: string,"estado_nuevo"?: string,"modulo": string,"org": string,"ref_id": string,"servicio": string }; Returns: undefined
+                           },
+"revisar_certificaciones":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"revisar_dotacion":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"revision_diaria":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "revocar_asignacion":
 { Args: { "asignacion": string,"motivo"?: string }; Returns: undefined
@@ -154,6 +186,9 @@ export type Database = {
                            },
 "verbo_cubre":
 { Args: { "pedido": string,"tenido": string }; Returns: boolean
+                           },
+"ya_avisado":
+{ Args: { "desde": string,"ref_id": string,"tipo": string,"usuario": string }; Returns: boolean
                            }
           }
           Enums: {

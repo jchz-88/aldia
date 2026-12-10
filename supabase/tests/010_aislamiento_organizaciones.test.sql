@@ -3,7 +3,7 @@
 -- public que tienen organizacion_id, así que cada tabla nueva entra sola en la prueba.
 -- Datos ficticios.
 begin;
-select plan(48);
+select plan(50);
 
 -- ---------------------------------------------------------------------------
 -- Utilidades de la prueba
@@ -159,10 +159,11 @@ update public.requisitos_dotacion
    set puesto_id = (select id from public.puestos where organizacion_id = current_setting('test.org_b')::uuid),
        turno_id = (select id from public.turnos where servicio_id = current_setting('test.srv_b1')::uuid)
  where servicio_id = current_setting('test.srv_b1')::uuid;
--- Nivel 3 de B. TODO Etapa 3 (paso 3): reemplazar por pedir_n2 / aprobar_n2.
-select set_config('app.en_transicion', 'on', true);
-update public.servicios set estado = 'listo_operar' where id = current_setting('test.srv_b1')::uuid;
-select set_config('app.en_transicion', '', true);
+-- Compuerta N2 de B y su nivel 3.
+update public.indicadores set responsable_id = '00000000-0000-0000-0000-0000000000b1'
+ where servicio_id = current_setting('test.srv_b1')::uuid;
+select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'pedir_n2');
+select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'aprobar_n2');
 insert into public.miembros (organizacion_id, servicio_id, equipo_id, usuario_id, puesto_id, alias_herramienta)
 select current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid,
        (select id from public.equipos where nombre = 'Equipo B1'), '00000000-0000-0000-0000-0000000000b2',
@@ -264,6 +265,12 @@ select throws_ok(
 select is(pg_temp.filas_afectadas(
   $$ update public.obligaciones set descripcion = 'Cambiada por A' where organizacion_id = current_setting('test.org_b')::uuid $$),
   0, 'A no modifica obligaciones de B');
+select throws_ok(
+  $$ select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'habilitar_n3') $$,
+  '42501', null, 'A no pasa a operación un servicio de B');
+select throws_ok(
+  $$ select app.checklist_n3(current_setting('test.srv_b1')::uuid) $$,
+  'P0002', null, 'A no ve el checklist de un servicio de B');
 select throws_ok(
   $$ select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'aprobar_n1') $$,
   '42501', null, 'A no mueve el circuito de un servicio de B');
