@@ -44,11 +44,20 @@ export type Database = {
 "es_miembro":
 { Args: { "org": string }; Returns: boolean
                            },
+"es_miembro_de":
+{ Args: { "org": string,"usuario": string }; Returns: boolean
+                           },
 "es_operador":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"estado_certificacion":
+{ Args: { "org": string,"vence": string }; Returns: string
+                           },
 "generar_indicador":
 { Args: { "ans_id": string }; Returns: string
+                           },
+"gestiona_persona":
+{ Args: { "org": string,"usuario": string }; Returns: boolean
                            },
 "hash_token":
 { Args: { "token": string }; Returns: string
@@ -75,6 +84,9 @@ export type Database = {
 "motivo_nivel2_bloqueado":
 { Args: { "servicio": string }; Returns: string
                            },
+"motivo_nivel3_bloqueado":
+{ Args: { "servicio": string }; Returns: string
+                           },
 "nombre_perfil":
 { Args: { "perfil": string }; Returns: string
                            },
@@ -91,6 +103,9 @@ export type Database = {
 { Args: { "clave": string,"org": string,"servicio": string }; Returns: string
                            },
 "perfiles":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
+"perfiles_lo_propio":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
 "puede":
@@ -125,6 +140,12 @@ export type Database = {
                            },
 "tarea_transicion":
 { Args: { "comentario"?: string,"estado_nuevo": string,"tarea": string }; Returns: undefined
+                           },
+"ve_nivel3":
+{ Args: { "equipo": string,"org": string,"servicio": string }; Returns: boolean
+                           },
+"ve_persona":
+{ Args: { "org": string,"usuario": string }; Returns: boolean
                            },
 "ver_invitacion":
 { Args: { "token": string }; Returns: {
@@ -347,6 +368,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"certificaciones_persona": {
+                  Row: {
+                    "activo": boolean,"actualizado_en": string,"creado_en": string,"creado_por": string | null,"emisor": string | null,"fecha": string | null,"id": string,"nombre": string,"organizacion_id": string,"usuario_id": string,"vence": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"actualizado_en"?: string,"creado_en"?: string,"creado_por"?: string | null,"emisor"?: string | null,"fecha"?: string | null,"id"?: string,"nombre": string,"organizacion_id": string,"usuario_id": string,"vence"?: string | null
+                  }
+                  Update: {
+                    "activo"?: boolean,"actualizado_en"?: string,"creado_en"?: string,"creado_por"?: string | null,"emisor"?: string | null,"fecha"?: string | null,"id"?: string,"nombre"?: string,"organizacion_id"?: string,"usuario_id"?: string,"vence"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "certificaciones_persona_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificaciones_persona_organizacion_id_fkey"
+      columns: ["organizacion_id"]
+isOneToOne: false
+      referencedRelation: "organizaciones"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificaciones_persona_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"competencias": {
                   Row: {
                     "activo": boolean,"actualizado_en": string,"categoria": string | null,"creado_en": string,"creado_por": string | null,"id": string,"niveles_descriptos": NonNullable<Json>,"nombre": string,"organizacion_id": string
@@ -481,6 +534,38 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "turnos"
       referencedColumns: ["id","servicio_id"]
+    }
+                  ]
+                },"eval_competencias": {
+                  Row: {
+                    "comentario": string | null,"competencia_id": string,"creado_en": string,"evaluador_id": string | null,"fecha": string,"id": string,"nivel_actual": number,"organizacion_id": string,"usuario_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comentario"?: string | null,"competencia_id": string,"creado_en"?: string,"evaluador_id"?: string | null,"fecha"?: string,"id"?: string,"nivel_actual": number,"organizacion_id": string,"usuario_id": string
+                  }
+                  Update: {
+                    "comentario"?: string | null,"competencia_id"?: string,"creado_en"?: string,"evaluador_id"?: string | null,"fecha"?: string,"id"?: string,"nivel_actual"?: number,"organizacion_id"?: string,"usuario_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "eval_competencias_competencia_id_organizacion_id_fkey"
+      columns: ["competencia_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "competencias"
+      referencedColumns: ["id","organizacion_id"]
+    },{
+      foreignKeyName: "eval_competencias_evaluador_id_fkey"
+      columns: ["evaluador_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "eval_competencias_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
     }
                   ]
                 },"evidencias_requisito": {
@@ -681,6 +766,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "membresias_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"miembros": {
+                  Row: {
+                    "activo": boolean,"actualizado_en": string,"alias_herramienta": string | null,"coordinador_id": string | null,"creado_en": string,"creado_por": string | null,"equipo_id": string | null,"fecha_egreso": string | null,"fecha_ingreso": string,"id": string,"organizacion_id": string,"puesto_id": string | null,"servicio_id": string,"usuario_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"actualizado_en"?: string,"alias_herramienta"?: string | null,"coordinador_id"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"equipo_id"?: string | null,"fecha_egreso"?: string | null,"fecha_ingreso"?: string,"id"?: string,"organizacion_id": string,"puesto_id"?: string | null,"servicio_id": string,"usuario_id": string
+                  }
+                  Update: {
+                    "activo"?: boolean,"actualizado_en"?: string,"alias_herramienta"?: string | null,"coordinador_id"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"equipo_id"?: string | null,"fecha_egreso"?: string | null,"fecha_ingreso"?: string,"id"?: string,"organizacion_id"?: string,"puesto_id"?: string | null,"servicio_id"?: string,"usuario_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "miembros_coordinador_id_fkey"
+      columns: ["coordinador_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "miembros_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "miembros_equipo_id_servicio_id_fkey"
+      columns: ["equipo_id","servicio_id"]
+isOneToOne: false
+      referencedRelation: "equipos"
+      referencedColumns: ["id","servicio_id"]
+    },{
+      foreignKeyName: "miembros_puesto_id_organizacion_id_fkey"
+      columns: ["puesto_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "puestos"
+      referencedColumns: ["id","organizacion_id"]
+    },{
+      foreignKeyName: "miembros_servicio_id_organizacion_id_fkey"
+      columns: ["servicio_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "servicios"
+      referencedColumns: ["id","organizacion_id"]
+    },{
+      foreignKeyName: "miembros_usuario_id_fkey"
       columns: ["usuario_id"]
 isOneToOne: false
       referencedRelation: "usuarios"
@@ -1158,7 +1293,47 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "v_certificaciones": {
+                  Row: {
+                    "activo": boolean,"actualizado_en": string,"creado_en": string,"creado_por": string | null,"emisor": string | null,"estado": string | null,"fecha": string | null,"id": string,"nombre": string,"organizacion_id": string,"usuario_id": string,"vence": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "activo"?: boolean | null,"actualizado_en"?: string | null,"creado_en"?: string | null,"creado_por"?: string | null,"emisor"?: string | null,"estado"?: never,"fecha"?: string | null,"id"?: string | null,"nombre"?: string | null,"organizacion_id"?: string | null,"usuario_id"?: string | null,"vence"?: string | null
+                         }
+                        Update: {
+                           "activo"?: boolean | null,"actualizado_en"?: string | null,"creado_en"?: string | null,"creado_por"?: string | null,"emisor"?: string | null,"estado"?: never,"fecha"?: string | null,"id"?: string | null,"nombre"?: string | null,"organizacion_id"?: string | null,"usuario_id"?: string | null,"vence"?: string | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "certificaciones_persona_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificaciones_persona_organizacion_id_fkey"
+      columns: ["organizacion_id"]
+isOneToOne: false
+      referencedRelation: "organizaciones"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificaciones_persona_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"v_dotacion": {
+                  Row: {
+                    "exigida": number | null,"faltante": number | null,"organizacion_id": string | null,"puesto_id": string | null,"puesto_nombre": string | null,"real": number | null,"servicio_id": string | null,"turno_id": string | null,"turno_nombre": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
             [_ in never]: never

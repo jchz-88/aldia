@@ -3,7 +3,7 @@
 -- public que tienen organizacion_id, así que cada tabla nueva entra sola en la prueba.
 -- Datos ficticios.
 begin;
-select plan(44);
+select plan(48);
 
 -- ---------------------------------------------------------------------------
 -- Utilidades de la prueba
@@ -62,7 +62,8 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000f0', 'operador@prueba.test'),
   ('00000000-0000-0000-0000-0000000000a1', 'admin.a@prueba.test'),
   ('00000000-0000-0000-0000-0000000000b1', 'admin.b@prueba.test'),
-  ('00000000-0000-0000-0000-0000000000a2', 'doble.perfil@prueba.test');
+  ('00000000-0000-0000-0000-0000000000a2', 'doble.perfil@prueba.test'),
+  ('00000000-0000-0000-0000-0000000000b2', 'agente.b@prueba.test');
 
 insert into public.operadores_plataforma (usuario_id) values ('00000000-0000-0000-0000-0000000000f0');
 
@@ -74,6 +75,8 @@ select set_config('test.org_b',
 
 insert into public.membresias (usuario_id, organizacion_id)
 values ('00000000-0000-0000-0000-0000000000a2', current_setting('test.org_a')::uuid);
+insert into public.membresias (usuario_id, organizacion_id)
+values ('00000000-0000-0000-0000-0000000000b2', current_setting('test.org_b')::uuid);
 
 -- Cada admin arma lo suyo con su propio rol (pasa por las políticas).
 set local role authenticated;
@@ -156,6 +159,19 @@ update public.requisitos_dotacion
    set puesto_id = (select id from public.puestos where organizacion_id = current_setting('test.org_b')::uuid),
        turno_id = (select id from public.turnos where servicio_id = current_setting('test.srv_b1')::uuid)
  where servicio_id = current_setting('test.srv_b1')::uuid;
+-- Nivel 3 de B. TODO Etapa 3 (paso 3): reemplazar por pedir_n2 / aprobar_n2.
+select set_config('app.en_transicion', 'on', true);
+update public.servicios set estado = 'listo_operar' where id = current_setting('test.srv_b1')::uuid;
+select set_config('app.en_transicion', '', true);
+insert into public.miembros (organizacion_id, servicio_id, equipo_id, usuario_id, puesto_id, alias_herramienta)
+select current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid,
+       (select id from public.equipos where nombre = 'Equipo B1'), '00000000-0000-0000-0000-0000000000b2',
+       (select id from public.puestos where organizacion_id = current_setting('test.org_b')::uuid), 'agenteb';
+insert into public.certificaciones_persona (organizacion_id, usuario_id, nombre, vence)
+values (current_setting('test.org_b')::uuid, '00000000-0000-0000-0000-0000000000b2', 'Certificación ficticia', '2027-06-30');
+insert into public.eval_competencias (organizacion_id, usuario_id, competencia_id, nivel_actual)
+select current_setting('test.org_b')::uuid, '00000000-0000-0000-0000-0000000000b2', id, 2
+  from public.competencias where organizacion_id = current_setting('test.org_b')::uuid;
 
 -- ---------------------------------------------------------------------------
 -- Control positivo: B ve lo suyo en todas las tablas con organizacion_id
@@ -252,6 +268,19 @@ select throws_ok(
   $$ select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'aprobar_n1') $$,
   '42501', null, 'A no mueve el circuito de un servicio de B');
 
+select throws_ok(
+  $$ insert into public.miembros (organizacion_id, servicio_id, usuario_id)
+     values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, '00000000-0000-0000-0000-0000000000a1') $$,
+  '42501', null, 'A no se suma como miembro de un equipo de B');
+select is(pg_temp.filas_afectadas(
+  $$ update public.certificaciones_persona set vence = '2030-01-01' where organizacion_id = current_setting('test.org_b')::uuid $$),
+  0, 'A no modifica certificaciones de B');
+select throws_ok(
+  $$ insert into public.eval_competencias (organizacion_id, usuario_id, competencia_id, nivel_actual)
+     values (current_setting('test.org_b')::uuid, '00000000-0000-0000-0000-0000000000b2', gen_random_uuid(), 4) $$,
+  '42501', null, 'A no evalúa a personas de B');
+select is((select count(*)::int from public.v_dotacion where organizacion_id = current_setting('test.org_b')::uuid), 0,
+  'A no ve la dotación de B');
 select throws_ok(
   $$ insert into public.puestos (organizacion_id, nombre) values (current_setting('test.org_b')::uuid, 'Intruso') $$,
   '42501', null, 'A no crea puestos en B');
