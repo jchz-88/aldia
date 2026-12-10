@@ -25,7 +25,9 @@
     "de": "{{a}} de {{b}}",
     "obligatorio": "Completá este dato.",
     "correo_invalido": "Revisá el correo: no parece válido.",
-    "ya_existe": "Ya existe un registro igual."
+    "ya_existe": "Ya existe un registro igual.",
+    "cumplido": "Cumplido",
+    "pendiente": "Pendiente"
   },
   "ingresar": {
     "titulo": "Ingresá a AlDía",
@@ -84,7 +86,10 @@
     "servicio_actual": "Servicio",
     "sin_servicio": "Elegí un servicio",
     "menu": "Menú",
-    "definicion": "Definición"
+    "definicion": "Definición",
+    "construccion": "Construcción",
+    "equipo": "Equipo",
+    "construccion_corto": "Construir"
   },
   "campanita": {
     "titulo": "Avisos",
@@ -320,7 +325,8 @@
       "confirmar_observar_n1": "Observar",
       "hecho_enviar_revision": "Listo, la definición está en revisión.",
       "hecho_aprobar_n1": "Compuerta N1 aprobada. Se abrió el nivel 2.",
-      "hecho_observar_n1": "Listo, la definición volvió a Borrador con tu observación."
+      "hecho_observar_n1": "Listo, la definición volvió a Borrador con tu observación.",
+      "comentario_obligatorio_observar_n1": "¿Qué hay que corregir?"
     },
     "documentos": {
       "ayuda": "Pliego, contrato, anexos y adendas, con su archivo.",
@@ -440,7 +446,7 @@
       "aprobada": "Aprobada",
       "observada": "Observada",
       "pedida": "Enviada por {{persona}} el {{fecha}}",
-      "resuelta": "{{persona}} decidió el {{fecha}}."
+      "resuelta": "{{persona}} decidió el {{fecha}}"
     },
     "indicadores": {
       "titulo": "Indicadores generados",
@@ -448,6 +454,342 @@
       "vacio": "No se generaron indicadores: la definición no tenía ANS.",
       "fuente_importacion": "Desde la importación de tickets",
       "fuente_manual": "Carga manual"
+    },
+    "ir": "Entrar"
+  },
+  "nivel2": {
+    "titulo": "Construcción del servicio",
+    "bloqueado_detalle": "La construcción se abre cuando Dirección aprueba la definición (compuerta N1).",
+    "pestanas": {
+      "turnos": "Turnos",
+      "equipos": "Equipos",
+      "puestos": "Puestos y competencias",
+      "dotacion": "Dotación",
+      "catalogo": "Catálogo",
+      "indicadores": "Indicadores",
+      "plan": "Plan de transición",
+      "aprobacion": "Aprobación N2"
+    },
+    "dias": {
+      "1": "Lun",
+      "2": "Mar",
+      "3": "Mié",
+      "4": "Jue",
+      "5": "Vie",
+      "6": "Sáb",
+      "7": "Dom",
+      "todos": "Todos los días",
+      "rango": "{{desde}} a {{hasta}}"
+    },
+    "niveles": {
+      "1": "Básico",
+      "2": "Intermedio",
+      "3": "Avanzado",
+      "4": "Experto"
+    },
+    "circuito": {
+      "construyendo": "Armá turnos, equipos, dotación e indicadores. Cuando el checklist esté completo, pedí la aprobación de Dirección.",
+      "pedir": "Pedir aprobación N2",
+      "revision": "La construcción está en revisión. Mientras tanto no se puede editar.",
+      "pedido": "La pidió {{persona}} el {{fecha}}.",
+      "aprobar": "Aprobar N2",
+      "finalizado": "El servicio está finalizado: la construcción queda como consulta.",
+      "aprobada": "Construcción aprobada por {{persona}} el {{fecha}}",
+      "aprobada_detalle": "El servicio está listo para operar. Sumá las personas en Equipo para pasarlo a operación.",
+      "ir_equipo": "Ir a Equipo",
+      "comentario_obligatorio_observar_n2": "¿Qué hay que corregir?",
+      "titulo_pedir_n2": "Pedir la aprobación de la construcción",
+      "detalle_pedir_n2": "Dirección recibe un aviso para aprobarla u observarla. Mientras tanto nadie la edita.",
+      "confirmar_pedir_n2": "Pedir aprobación",
+      "titulo_aprobar_n2": "Aprobar la compuerta N2",
+      "detalle_aprobar_n2": "El servicio pasa a «Listo para operar» y se abre el nivel 3.",
+      "confirmar_aprobar_n2": "Aprobar",
+      "titulo_observar_n2": "Observar la construcción",
+      "detalle_observar_n2": "La construcción vuelve a ser editable y quien la pidió recibe tu comentario.",
+      "confirmar_observar_n2": "Observar",
+      "hecho_pedir_n2": "Listo, la construcción está en revisión.",
+      "hecho_aprobar_n2": "Compuerta N2 aprobada. El servicio está listo para operar.",
+      "hecho_observar_n2": "Listo, la construcción volvió a edición con tu observación."
+    },
+    "checklist": {
+      "turnos": "Al menos un turno activo",
+      "equipos": "Al menos un equipo con turno",
+      "dotacion_mapeada": "Toda la dotación exigida mapeada a puesto y turno",
+      "indicadores": "Todos los indicadores con responsable"
+    },
+    "turnos": {
+      "ayuda": "Franjas en las que se presta el servicio. Un turno puede cruzar la medianoche.",
+      "nuevo": "Nuevo turno",
+      "editar": "Editar turno",
+      "vacio": "Todavía no hay turnos.",
+      "nombre": "Nombre",
+      "dias": "Días",
+      "desde": "Desde",
+      "hasta": "Hasta",
+      "horario": "{{desde}} a {{hasta}}",
+      "cruza": "Cruza la medianoche",
+      "medianoche_ayuda": "Si es menor que «Desde», el turno termina al día siguiente.",
+      "elegi_dias": "Elegí al menos un día.",
+      "horas_iguales": "La hora de fin tiene que ser distinta de la de inicio."
+    },
+    "equipos": {
+      "ayuda": "Grupos de trabajo con su turno y quien los lidera.",
+      "nuevo": "Nuevo equipo",
+      "editar": "Editar equipo",
+      "vacio": "Todavía no hay equipos.",
+      "nombre": "Nombre",
+      "turno": "Turno",
+      "sin_turno": "Sin turno",
+      "lider": "Líder",
+      "lider_ayuda": "Hace falta para pasar el servicio a operación.",
+      "sin_lider": "Sin líder",
+      "lidera": "Lidera {{persona}}"
+    },
+    "puestos": {
+      "titulo": "Puestos",
+      "ayuda": "Los puestos son de toda la organización: sirven para cualquier servicio.",
+      "nuevo": "Nuevo puesto",
+      "editar": "Editar puesto",
+      "vacio": "Todavía no hay puestos.",
+      "de_la_org": "Se comparte con todos los servicios de la organización.",
+      "nombre": "Nombre",
+      "mision": "Misión",
+      "responsabilidades": "Responsabilidades",
+      "sin_competencias": "Sin competencias requeridas.",
+      "competencia_requerida": "Competencia requerida",
+      "nivel_requerido": "Nivel requerido",
+      "critica": "Es crítica para el puesto",
+      "critica_corta": "Crítica",
+      "nivel_corto": "nivel {{n}}",
+      "quitar": "Quitar {{competencia}}",
+      "sumar_competencia": "Sumar competencia"
+    },
+    "competencias": {
+      "titulo": "Competencias",
+      "ayuda": "Qué tiene que saber hacer cada puesto, en una escala de 1 a 4.",
+      "nueva": "Nueva competencia",
+      "editar": "Editar competencia",
+      "vacio": "Todavía no hay competencias.",
+      "nombre": "Nombre",
+      "categoria": "Categoría",
+      "competencia": "Competencia",
+      "escala": "Escala de 1 (Básico) a 4 (Experto). Describí qué se espera en cada nivel.",
+      "nivel_n": "Nivel {{n}} · {{nombre}}",
+      "que_se_espera": "Qué se espera en este nivel"
+    },
+    "dotacion": {
+      "titulo": "Dotación exigida",
+      "ayuda": "Vinculá cada requisito del contrato con un puesto y, si el pliego nombra un turno, con un turno del servicio.",
+      "vacio": "La definición no exige dotación.",
+      "faltan": "Falta mapear {{n}} requisito(s).",
+      "mapeado": "Mapeado",
+      "sin_mapear": "Sin mapear",
+      "pliego_turno": "El pliego dice turno «{{turno}}»",
+      "pliego_sin_turno": "El pliego no nombra turno",
+      "puesto": "Puesto",
+      "turno": "Turno",
+      "elegi_puesto": "Elegí un puesto",
+      "todo_el_servicio": "Todo el servicio"
+    },
+    "catalogo": {
+      "ayuda": "Lo que el servicio ofrece a los usuarios, por canal y horario.",
+      "nuevo": "Nuevo servicio del catálogo",
+      "editar": "Editar servicio del catálogo",
+      "vacio": "Todavía no hay servicios en el catálogo.",
+      "nombre": "Nombre",
+      "canal": "Canal",
+      "todos_canales": "Todos los canales",
+      "horario": "Horario",
+      "horario_ej": "Ej.: Lun a Vie de 8 a 20",
+      "descripcion": "Descripción"
+    },
+    "indicadores": {
+      "ayuda": "Los del contrato nacen de los ANS; podés sumar indicadores propios. Cada uno necesita responsable.",
+      "nuevo": "Nuevo indicador",
+      "editar": "Editar indicador",
+      "vacio": "Todavía no hay indicadores.",
+      "de_ans": "Nace de un ANS: nombre, meta, sentido y unidad vienen del contrato.",
+      "del_contrato": "Del contrato",
+      "propio": "Propio",
+      "nombre": "Nombre",
+      "formula": "Fórmula",
+      "formula_ayuda": "Cómo se calcula, en palabras.",
+      "frecuencia": "Frecuencia",
+      "umbral": "Umbral de alerta",
+      "umbral_ayuda": "Avisa antes de incumplir la meta.",
+      "fuente": "Fuente",
+      "responsable": "Responsable",
+      "sin_responsable": "Sin responsable",
+      "alerta_en": "alerta en {{n}}"
+    },
+    "plan": {
+      "ayuda": "Tareas para dejar el servicio listo. Quien es responsable puede moverlas.",
+      "nueva": "Nueva tarea",
+      "editar": "Editar tarea",
+      "vacio": "Todavía no hay tareas en el plan.",
+      "avance": "{{hechas}} de {{total}} tareas hechas",
+      "titulo_tarea": "Tarea",
+      "descripcion": "Descripción",
+      "responsable": "Responsable",
+      "sin_responsable": "Sin responsable",
+      "fecha_limite": "Fecha límite",
+      "para_el": "para el {{fecha}}",
+      "vencida": "Vencida",
+      "estados": {
+        "pendiente": "Pendiente",
+        "en_curso": "En curso",
+        "hecha": "Hecha"
+      },
+      "mover_pendiente": "Volver a pendiente",
+      "mover_en_curso": "Empezar",
+      "mover_hecha": "Marcar hecha",
+      "reabrir": "Reabrir"
+    },
+    "aprobacion": {
+      "titulo": "Rondas de la compuerta N2",
+      "ayuda": "Cada pedido de aprobación y la decisión de Dirección.",
+      "vacio": "Todavía no se pidió la aprobación.",
+      "pedida": "Pedida por {{persona}} el {{fecha}}"
     }
+  },
+  "nivel3": {
+    "titulo": "Equipo y administración",
+    "bloqueado_detalle": "El equipo se arma cuando Dirección aprueba la construcción (compuerta N2).",
+    "pestanas": {
+      "dotacion": "Dotación",
+      "miembros": "Personas",
+      "certificaciones": "Certificaciones"
+    },
+    "circuito": {
+      "listo": "El servicio está listo para operar. Cuando el checklist esté completo, pasalo a operación.",
+      "en_operacion": "En operación desde la habilitación de {{persona}} el {{fecha}}",
+      "suspendido": "El servicio está suspendido.",
+      "finalizado": "El servicio está finalizado: el equipo queda como consulta.",
+      "habilitar_n3": "Pasar a operación",
+      "suspender": "Suspender",
+      "reanudar": "Reanudar",
+      "finalizar": "Finalizar",
+      "comentario_obligatorio_suspender": "¿Por qué se suspende?",
+      "comentario_obligatorio_finalizar": "¿Por qué se finaliza?",
+      "titulo_habilitar_n3": "Pasar el servicio a operación",
+      "detalle_habilitar_n3": "Se habilita la compuerta N3 y el servicio queda «En operación».",
+      "confirmar_habilitar_n3": "Pasar a operación",
+      "titulo_suspender": "Suspender el servicio",
+      "detalle_suspender": "El servicio deja de operar hasta que lo reanudes.",
+      "confirmar_suspender": "Suspender",
+      "titulo_reanudar": "Reanudar el servicio",
+      "detalle_reanudar": "El servicio vuelve a «En operación».",
+      "confirmar_reanudar": "Reanudar",
+      "titulo_finalizar": "Finalizar el servicio",
+      "detalle_finalizar": "Es definitivo: todo queda como consulta y no se puede volver atrás.",
+      "confirmar_finalizar": "Finalizar",
+      "hecho_habilitar_n3": "¡Listo! El servicio está en operación.",
+      "hecho_suspender": "El servicio quedó suspendido.",
+      "hecho_reanudar": "El servicio volvió a operación.",
+      "hecho_finalizar": "El servicio quedó finalizado."
+    },
+    "checklist": {
+      "equipos": "Al menos un equipo activo",
+      "lideres": "Todos los equipos con líder",
+      "miembros": "Al menos una persona en el equipo",
+      "dotacion": "Dotación cubierta al mínimo exigido"
+    },
+    "dotacion": {
+      "titulo": "Dotación real contra exigida",
+      "ayuda": "Personas activas hoy por puesto y turno, comparadas con lo que exige el contrato.",
+      "vacio": "No hay dotación exigida ni personas cargadas.",
+      "faltan": "Faltan {{n}} persona(s): hay {{real}} de {{exigida}} exigidas.",
+      "completa": "Dotación completa: {{real}} de {{exigida}} exigidas.",
+      "sin_puesto": "Sin puesto",
+      "falta_n": "Falta {{n}}",
+      "cubierto": "Cubierto",
+      "sin_exigencia": "Sin exigencia"
+    },
+    "miembros": {
+      "ayuda": "Quiénes trabajan en el servicio, en qué equipo y puesto.",
+      "nuevo": "Sumar persona",
+      "editar": "Editar persona del equipo",
+      "vacio": "Todavía no hay personas en el equipo.",
+      "solo_org": "Solo personas con cuenta en la organización. Si falta alguien, invitalo desde Usuarios.",
+      "persona": "Persona",
+      "equipo": "Equipo",
+      "sin_equipo": "Sin equipo",
+      "puesto": "Puesto",
+      "sin_puesto": "Sin puesto",
+      "coordinador": "Coordinador",
+      "sin_coordinador": "Sin coordinador",
+      "coordinador_propio": "Una persona no puede coordinarse a sí misma.",
+      "ingreso": "Fecha de ingreso",
+      "alias": "Usuario en la herramienta",
+      "alias_ayuda": "Cómo aparece en la herramienta de tickets; sirve para las importaciones.",
+      "alias_n": "usuario {{alias}}",
+      "coordina": "a cargo de {{persona}}",
+      "n_personas": "{{n}} persona(s)",
+      "equipo_vacio": "Este equipo todavía no tiene personas.",
+      "ingresa": "Ingresa el {{fecha}}",
+      "egreso": "Egresó el {{fecha}}"
+    },
+    "certificaciones": {
+      "ayuda": "Las vencidas o por vencer (30 días) avisan a la persona, a quien la coordina y al PM.",
+      "ayuda_equipo": "Primero las vencidas y las que están por vencer.",
+      "vacio": "No tiene certificaciones cargadas.",
+      "vacio_equipo": "Nadie del equipo tiene certificaciones cargadas.",
+      "nueva": "Nueva certificación",
+      "editar": "Editar certificación",
+      "nombre": "Nombre",
+      "emisor": "Emisor",
+      "fecha": "Fecha de obtención",
+      "vence": "Vence",
+      "vence_ayuda": "Dejalo vacío si no vence.",
+      "vence_antes": "No puede vencer antes de obtenerse.",
+      "vence_el": "Vence el {{fecha}}",
+      "obtenida": "obtenida el {{fecha}}",
+      "n_vencidas": "{{n}} vencida(s)",
+      "n_por_vencer": "{{n}} por vencer",
+      "estados": {
+        "vigente": "Vigente",
+        "por_vencer": "Por vencer",
+        "vencida": "Vencida",
+        "sin_vencimiento": "No vence"
+      },
+      "adjuntar": "Adjuntar certificado",
+      "quitar_archivo": "Quitar {{archivo}}",
+      "archivo_quitado": "Listo, el archivo quedó dado de baja."
+    },
+    "competencias": {
+      "evaluar": "Evaluar competencia",
+      "evaluar_corto": "Evaluar",
+      "evaluar_ayuda": "Cada evaluación queda en el historial; vale la más reciente.",
+      "nivel_observado": "Nivel observado",
+      "comentario": "Comentario"
+    },
+    "lo_propio": {
+      "titulo": "Tu lugar en el equipo",
+      "ayuda": "Acá ves tus datos, tus competencias y tus certificaciones.",
+      "ver": "Ver mi ficha"
+    }
+  },
+  "persona": {
+    "no_encontrada": "No encontramos a esta persona.",
+    "volver": "Volver al equipo de {{servicio}}",
+    "datos": "Datos en el servicio",
+    "no_es_miembro": "No forma parte del equipo de este servicio.",
+    "correo": "Correo",
+    "competencias": "Competencias",
+    "competencias_ayuda": "Las que pide el puesto {{puesto}}, contra el último nivel evaluado.",
+    "sin_puesto": "Asignale un puesto para ver sus competencias.",
+    "requerido_actual": "Requerido {{req}} · actual {{act}}",
+    "evaluado": "evaluada el {{fecha}}",
+    "brecha": {
+      "cumple": "Cumple",
+      "brecha": "Con brecha",
+      "sin_evaluar": "Sin evaluar"
+    },
+    "certificaciones": "Certificaciones",
+    "historial_eval": "Historial de evaluaciones",
+    "nivel_n": "nivel {{n}} ({{nombre}})",
+    "por": "por {{persona}} el {{fecha}}",
+    "proximamente": "Cursos, auditorías y acuerdos",
+    "proximamente_detalle": "Se suman en las próximas etapas."
   }
 }

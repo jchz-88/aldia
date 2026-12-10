@@ -122,7 +122,10 @@ export function useBajaFila(tabla: Tabla, servicio: string) {
   })
 }
 
-export type AccionCircuito = 'enviar_revision' | 'aprobar_n1' | 'observar_n1'
+export type AccionCircuito =
+  | 'enviar_revision' | 'aprobar_n1' | 'observar_n1'
+  | 'pedir_n2' | 'aprobar_n2' | 'observar_n2'
+  | 'habilitar_n3' | 'suspender' | 'reanudar' | 'finalizar'
 
 export function useTransicion(servicio: string) {
   const queryClient = useQueryClient()

@@ -21,6 +21,13 @@ const tonoPorEstado: Record<string, Tono> = {
   en_operacion: 'ok',
   suspendido: 'error',
   finalizado: 'neutro',
+  // Tarea del plan de transición
+  en_curso: 'advertencia',
+  hecha: 'ok',
+  // Certificación
+  vigente: 'ok',
+  por_vencer: 'advertencia',
+  sin_vencimiento: 'neutro',
   // Invitación
   pendiente: 'info',
   aceptada: 'ok',

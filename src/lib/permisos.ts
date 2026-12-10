@@ -62,6 +62,16 @@ export function puede(
   )
 }
 
+/** Igual que app.perfiles_lo_propio: estos perfiles solo ven lo suyo en los módulos de personas. */
+export const PERFILES_LO_PROPIO = ['agente', 'cliente']
+
+/** ¿Puede ver el módulo más allá de lo propio? (algún perfil que no sea de «lo propio»). */
+export function veMasQueLoPropio(
+  asignaciones: Asignacion[], permisos: Permiso[], org: string, servicio: string | null, modulo: Modulo,
+): boolean {
+  return puede(asignaciones.filter((a) => !PERFILES_LO_PROPIO.includes(a.perfil)), permisos, org, servicio, modulo, 'V')
+}
+
 const NO_ASIGNAN = ['agente', 'cliente', 'auditor', 'administracion']
 
 /** Perfiles que el usuario puede asignar en ese alcance (igual que app.puede_asignar). */

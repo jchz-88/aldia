@@ -1,6 +1,6 @@
-import { Building2, FileSignature, Home, LayoutGrid, LogOut, Settings, Users } from 'lucide-react'
+import { Building2, FileSignature, Hammer, Home, LayoutGrid, LogOut, Settings, UserRoundCheck, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Navigate, NavLink, Outlet } from 'react-router'
+import { Link, Navigate, NavLink, Outlet } from 'react-router'
 import { Campanita } from '@/components/aldia/Campanita'
 import { Cargando } from '@/components/aldia/Cargando'
 import { EstadoVacio } from '@/components/aldia/EstadoVacio'
@@ -15,7 +15,8 @@ import { t } from '@/i18n'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
-type ItemNav = { a: string; texto: string; icono: typeof Home; visible: boolean }
+/** `movil`: va al menú inferior del celular (hasta cinco); el resto, al menú de la persona. */
+type ItemNav = { a: string; texto: string; corto?: string; icono: typeof Home; visible: boolean; movil?: boolean }
 
 /** Esqueleto con sesión: barra lateral (menú inferior en celular), selector de servicio y campanita. */
 export function Layout() {
@@ -27,16 +28,22 @@ export function Layout() {
   if (recuperando) return <Navigate to="/restablecer" replace />
 
   const loMio: ItemNav[] = [
-    { a: '/', texto: t('nav.inicio'), icono: Home, visible: true },
+    { a: '/', texto: t('nav.inicio'), icono: Home, visible: true, movil: true },
   ]
+  const actual = o.servicioActual?.id
   const gestion: ItemNav[] = [
-    { a: '/servicios', texto: t('nav.servicios'), icono: LayoutGrid, visible: !!o.org },
-    { a: `/s/${o.servicioActual?.id}/definicion`, texto: t('nav.definicion'), icono: FileSignature,
-      visible: !!o.servicioActual && o.puede('nivel1', 'V', o.servicioActual.id) },
+    { a: '/servicios', texto: t('nav.servicios'), icono: LayoutGrid, visible: !!o.org, movil: true },
+    { a: `/s/${actual}/definicion`, texto: t('nav.definicion'), icono: FileSignature, movil: true,
+      visible: !!actual && o.puede('nivel1', 'V', actual) },
+    { a: `/s/${actual}/construccion`, texto: t('nav.construccion'), corto: t('nav.construccion_corto'), icono: Hammer, movil: true,
+      visible: !!actual && o.puede('nivel2', 'V', actual) },
+    { a: `/s/${actual}/equipo`, texto: t('nav.equipo'), icono: UserRoundCheck, movil: true,
+      visible: !!actual && o.puede('nivel3', 'V', actual) },
     { a: '/org/usuarios', texto: t('nav.usuarios'), icono: Users, visible: o.puede('organizacion', 'V') },
     { a: '/org/configuracion', texto: t('nav.configuracion'), icono: Settings, visible: o.puede('organizacion', 'V') },
   ]
-  const todos = [...loMio, ...gestion].filter((i) => i.visible)
+  const movil = [...loMio, ...gestion].filter((i) => i.visible && i.movil)
+  const extra = gestion.filter((i) => i.visible && !i.movil)
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
@@ -58,7 +65,7 @@ export function Layout() {
             {o.org && o.servicios.length > 0 && <SelectorServicio />}
             <div className="ml-auto flex items-center gap-1">
               <Campanita />
-              <div className="md:hidden"><MenuUsuario /></div>
+              <div className="md:hidden"><MenuUsuario extra={extra} /></div>
             </div>
           </div>
         </header>
@@ -71,12 +78,12 @@ export function Layout() {
 
       {/* Menú inferior (celular) */}
       <nav className="fixed inset-x-0 bottom-0 z-30 grid border-t bg-card md:hidden" aria-label={t('nav.menu')}
-        style={{ gridTemplateColumns: `repeat(${todos.length}, minmax(0, 1fr))` }}>
-        {todos.map((i) => (
+        style={{ gridTemplateColumns: `repeat(${movil.length}, minmax(0, 1fr))` }}>
+        {movil.map((i) => (
           <NavLink key={i.a} to={i.a} end={i.a === '/'}
-            className={({ isActive }) => cn('flex min-h-16 flex-col items-center justify-center gap-1 text-[13px] font-semibold',
+            className={({ isActive }) => cn('flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[12px] font-semibold',
               isActive ? 'text-petroleo-700' : 'text-muted-foreground')}>
-            <i.icono className="size-5" aria-hidden="true" />{i.texto}
+            <i.icono className="size-5" aria-hidden="true" /><span className="max-w-full truncate">{i.corto ?? i.texto}</span>
           </NavLink>
         ))}
       </nav>
@@ -141,7 +148,7 @@ function SelectorServicio() {
   )
 }
 
-function MenuUsuario({ claro = false }: { claro?: boolean }) {
+function MenuUsuario({ claro = false, extra = [] }: { claro?: boolean; extra?: ItemNav[] }) {
   const o = useOrganizacion()
   const nombre = o.usuario?.nombre || o.usuario?.correo || ''
   return (
@@ -158,6 +165,10 @@ function MenuUsuario({ claro = false }: { claro?: boolean }) {
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="truncate">{o.usuario?.correo}</DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {extra.map((i) => (
+          <DropdownMenuItem key={i.a} asChild><Link to={i.a}><i.icono /> {i.texto}</Link></DropdownMenuItem>
+        ))}
+        {extra.length > 0 && <DropdownMenuSeparator />}
         <DropdownMenuItem onSelect={() => supabase.auth.signOut()}>
           <LogOut /> {t('nav.salir')}
         </DropdownMenuItem>

@@ -3,7 +3,7 @@
 -- public que tienen organizacion_id, así que cada tabla nueva entra sola en la prueba.
 -- Datos ficticios.
 begin;
-select plan(40);
+select plan(50);
 
 -- ---------------------------------------------------------------------------
 -- Utilidades de la prueba
@@ -62,7 +62,8 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000f0', 'operador@prueba.test'),
   ('00000000-0000-0000-0000-0000000000a1', 'admin.a@prueba.test'),
   ('00000000-0000-0000-0000-0000000000b1', 'admin.b@prueba.test'),
-  ('00000000-0000-0000-0000-0000000000a2', 'doble.perfil@prueba.test');
+  ('00000000-0000-0000-0000-0000000000a2', 'doble.perfil@prueba.test'),
+  ('00000000-0000-0000-0000-0000000000b2', 'agente.b@prueba.test');
 
 insert into public.operadores_plataforma (usuario_id) values ('00000000-0000-0000-0000-0000000000f0');
 
@@ -74,6 +75,8 @@ select set_config('test.org_b',
 
 insert into public.membresias (usuario_id, organizacion_id)
 values ('00000000-0000-0000-0000-0000000000a2', current_setting('test.org_a')::uuid);
+insert into public.membresias (usuario_id, organizacion_id)
+values ('00000000-0000-0000-0000-0000000000b2', current_setting('test.org_b')::uuid);
 
 -- Cada admin arma lo suyo con su propio rol (pasa por las políticas).
 set local role authenticated;
@@ -115,7 +118,7 @@ select current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid
   from public.requisitos r join public.normas n on n.id = r.norma_id
  where n.codigo = 'ISO9001:2026' and r.clausula = '8.2';
 insert into public.catalogos (organizacion_id, catalogo, valor)
-values (current_setting('test.org_b')::uuid, 'canal', 'Teléfono');
+values (current_setting('test.org_b')::uuid, 'canal', 'WhatsApp');
 insert into public.parametros (organizacion_id, clave, valor_num)
 values (current_setting('test.org_b')::uuid, 'dia_corte', 25);
 insert into public.feriados (organizacion_id, fecha, nombre)
@@ -139,6 +142,37 @@ select organizacion_id, servicio_id, id, 'Agente de mesa', 4
   from public.obligaciones where servicio_id = current_setting('test.srv_b1')::uuid;
 select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'enviar_revision');
 select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'aprobar_n1');
+-- Nivel 2 de B: el PM arma la construcción.
+insert into public.puestos (organizacion_id, nombre) values (current_setting('test.org_b')::uuid, 'Agente de mesa');
+insert into public.competencias (organizacion_id, nombre) values (current_setting('test.org_b')::uuid, 'Atención al usuario');
+insert into public.puesto_competencias (organizacion_id, puesto_id, competencia_id, nivel_requerido)
+select current_setting('test.org_b')::uuid, p.id, c.id, 2
+  from public.puestos p, public.competencias c where p.organizacion_id = current_setting('test.org_b')::uuid
+   and c.organizacion_id = current_setting('test.org_b')::uuid;
+insert into public.turnos (organizacion_id, servicio_id, nombre, dias, hora_desde, hora_hasta)
+values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, 'Mañana', '{1,2,3,4,5}', '08:00', '14:00');
+insert into public.catalogo_servicios (organizacion_id, servicio_id, nombre, canal)
+values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, 'Alta de usuarios', 'Portal de autogestión');
+insert into public.plan_transicion (organizacion_id, servicio_id, titulo)
+values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, 'Capacitar al equipo');
+update public.requisitos_dotacion
+   set puesto_id = (select id from public.puestos where organizacion_id = current_setting('test.org_b')::uuid),
+       turno_id = (select id from public.turnos where servicio_id = current_setting('test.srv_b1')::uuid)
+ where servicio_id = current_setting('test.srv_b1')::uuid;
+-- Compuerta N2 de B y su nivel 3.
+update public.indicadores set responsable_id = '00000000-0000-0000-0000-0000000000b1'
+ where servicio_id = current_setting('test.srv_b1')::uuid;
+select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'pedir_n2');
+select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'aprobar_n2');
+insert into public.miembros (organizacion_id, servicio_id, equipo_id, usuario_id, puesto_id, alias_herramienta)
+select current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid,
+       (select id from public.equipos where nombre = 'Equipo B1'), '00000000-0000-0000-0000-0000000000b2',
+       (select id from public.puestos where organizacion_id = current_setting('test.org_b')::uuid), 'agenteb';
+insert into public.certificaciones_persona (organizacion_id, usuario_id, nombre, vence)
+values (current_setting('test.org_b')::uuid, '00000000-0000-0000-0000-0000000000b2', 'Certificación ficticia', '2027-06-30');
+insert into public.eval_competencias (organizacion_id, usuario_id, competencia_id, nivel_actual)
+select current_setting('test.org_b')::uuid, '00000000-0000-0000-0000-0000000000b2', id, 2
+  from public.competencias where organizacion_id = current_setting('test.org_b')::uuid;
 
 -- ---------------------------------------------------------------------------
 -- Control positivo: B ve lo suyo en todas las tablas con organizacion_id
@@ -232,8 +266,40 @@ select is(pg_temp.filas_afectadas(
   $$ update public.obligaciones set descripcion = 'Cambiada por A' where organizacion_id = current_setting('test.org_b')::uuid $$),
   0, 'A no modifica obligaciones de B');
 select throws_ok(
+  $$ select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'habilitar_n3') $$,
+  '42501', null, 'A no pasa a operación un servicio de B');
+select throws_ok(
+  $$ select app.checklist_n3(current_setting('test.srv_b1')::uuid) $$,
+  'P0002', null, 'A no ve el checklist de un servicio de B');
+select throws_ok(
   $$ select app.servicio_transicion(current_setting('test.srv_b1')::uuid, 'aprobar_n1') $$,
   '42501', null, 'A no mueve el circuito de un servicio de B');
+
+select throws_ok(
+  $$ insert into public.miembros (organizacion_id, servicio_id, usuario_id)
+     values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, '00000000-0000-0000-0000-0000000000a1') $$,
+  '42501', null, 'A no se suma como miembro de un equipo de B');
+select is(pg_temp.filas_afectadas(
+  $$ update public.certificaciones_persona set vence = '2030-01-01' where organizacion_id = current_setting('test.org_b')::uuid $$),
+  0, 'A no modifica certificaciones de B');
+select throws_ok(
+  $$ insert into public.eval_competencias (organizacion_id, usuario_id, competencia_id, nivel_actual)
+     values (current_setting('test.org_b')::uuid, '00000000-0000-0000-0000-0000000000b2', gen_random_uuid(), 4) $$,
+  '42501', null, 'A no evalúa a personas de B');
+select is((select count(*)::int from public.v_dotacion where organizacion_id = current_setting('test.org_b')::uuid), 0,
+  'A no ve la dotación de B');
+select throws_ok(
+  $$ insert into public.puestos (organizacion_id, nombre) values (current_setting('test.org_b')::uuid, 'Intruso') $$,
+  '42501', null, 'A no crea puestos en B');
+select is(pg_temp.filas_afectadas(
+  $$ update public.turnos set nombre = 'Cambiado por A' where organizacion_id = current_setting('test.org_b')::uuid $$),
+  0, 'A no modifica turnos de B');
+select is(pg_temp.filas_afectadas(
+  $$ update public.requisitos_dotacion set puesto_id = null where organizacion_id = current_setting('test.org_b')::uuid $$),
+  0, 'A no cambia el mapeo de dotación de B');
+select throws_ok(
+  $$ select app.tarea_transicion((select id from public.plan_transicion limit 1), 'hecha') $$,
+  'P0002', null, 'A no mueve tareas del plan de transición de B (ni las encuentra)');
 
 select is(pg_temp.filas_afectadas(
   $$ update public.servicios set nombre = 'Cambiado por A' where organizacion_id = current_setting('test.org_b')::uuid $$),

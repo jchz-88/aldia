@@ -102,7 +102,7 @@ test.describe.serial('Prueba de cierre · Etapa 2', () => {
 
     await expect(page.getByText('En construcción', { exact: true })).toBeVisible()
     const niveles = page.getByRole('list', { name: 'Niveles del servicio' })
-    await expect(niveles.getByRole('listitem').nth(1)).toContainText('Habilitado')
+    await expect(niveles.getByRole('listitem').nth(1).getByRole('link')).toContainText('Entrar')
     await expect(niveles.getByRole('listitem').nth(2)).toContainText('Falta aprobar la construcción')
 
     await page.getByRole('tab', { name: 'Aprobación N1' }).click()

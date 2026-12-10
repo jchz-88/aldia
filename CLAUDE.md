@@ -43,7 +43,7 @@ Windows, carpeta del repositorio `C:\Users\User1\Documents\PortalMDA`. Node.js, 
 
 ## Etapa actual
 
-**Etapa 3 · Niveles 2 y 3 · Construcción y administración del servicio** (ver `docs/PLAN.md` §13, §5.4, §5.5 y §7.1). Etapa 2 cerrada y aprobada por JC el 09/12/2026 (bitácora `docs/bitacora/etapa-2.md`). Al cerrar cada etapa, actualizá esta sección.
+**Etapa 4 · Motor de acciones** (ver `docs/PLAN.md` §13, §5.6, §7.2, §8 pantallas 10 a 15 y §9). Etapa 3 cerrada y aprobada por JC el 09/12/2026 (bitácora `docs/bitacora/etapa-3.md`). Al cerrar cada etapa, actualizá esta sección.
 
 ## Lo que ya existe (Etapa 1)
 
@@ -57,5 +57,14 @@ Windows, carpeta del repositorio `C:\Users\User1\Documents\PortalMDA`. Node.js, 
 - Reglas de edición (D-013, D-014) en `app.proteger_definicion`: Borrador editable, revisión bloqueada, lo aprobado en N1 queda con `congelado = true` y los cambios entran por adenda (con vigencia desde). Espejo en el cliente: `src/features/definicion/reglas.ts`.
 - `app.servicio_transicion(servicio, accion, comentario)`: `enviar_revision`, `aprobar_n1` (congela y genera indicadores con `app.generar_indicador`) y `observar_n1`. N2, N3, suspender y finalizar se suman en la Etapa 3.
 - Pantalla `/s/:id/definicion` y entrada «Definición» en el menú. Semilla con Administración y un pliego ficticio de Logística del Sur en Borrador.
+
+## Lo que ya existe (Etapa 3)
+
+- Nivel 2 con RLS: `turnos`, `puestos`, `competencias` (escala 1 a 4, D-020) y `puesto_competencias` (de la organización; las gestiona quien tiene G en `nivel2`, D-021), `catalogo_servicios`, `plan_transicion` (`app.tarea_transicion`) y edición de `indicadores`. `requisitos_dotacion` se mapea a puesto y turno aunque esté congelado (D-019). Candado: `app.proteger_nivel2` y `app.motivo_nivel2_bloqueado`.
+- Nivel 3 con RLS: `miembros` (siempre con cuenta, D-018), `certificaciones_persona` (archivo en `adjuntos` con las reglas de la persona, `app.adjunto_permitido`), `eval_competencias` (solo agregar), vistas `v_certificaciones` y `v_dotacion` (el TL ve todo el servicio, D-022). «Lo propio» (agente, cliente): `app.perfiles_lo_propio`; en el cliente, `useOrganizacion().veTodo(modulo, servicio)`.
+- `app.servicio_transicion` completo: N2 con checklist duro y observación (D-015, `app.checklist_n2`), N3 automática con dotación mínima `dotacion_minima_pct` (D-016, `app.checklist_n3`), suspender, reanudar y finalizar (Dirección).
+- Revisión diaria con `pg_cron` (D-017): job `aldia-revision-diaria` → `app.revision_diaria()` avisa certificaciones por vencer o vencidas y dotación faltante en la campanita.
+- Pantallas `/s/:id/construccion`, `/s/:id/equipo` y `/s/:id/persona/:uid`; componentes compartidos en `src/components/aldia/` (`Ficha`, `Niveles`, `Formulario`, `DialogoTransicion`). Menú con Construcción y Equipo; en celular, hasta cinco entradas abajo.
+- Semilla: Soporte Clínica Norte Listo para operar con equipo, faltante y certificación vencida (`pm.clinica@`, `tl@`, `rrhh@austral.test`).
 
 - La configuración del proyecto de demo se cambia desde el panel de Supabase, nunca con `supabase config push` (D-011). Las migraciones van a la demo con `supabase db push --remote`, con OK de JC.

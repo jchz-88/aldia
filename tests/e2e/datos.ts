@@ -10,6 +10,8 @@ export const CUENTAS = {
   pm: 'pm@austral.test',
   doble: 'doble@austral.test',
   agente: 'agente@austral.test',
+  pmClinica: 'pm.clinica@austral.test',
+  tl: 'tl@austral.test',
   adminBoreal: 'admin@boreal.test',
 } as const
 

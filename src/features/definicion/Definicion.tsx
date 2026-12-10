@@ -1,11 +1,14 @@
-import { CheckCircle2, FileText, Lock, Paperclip, Pencil, Plus, Send, ThumbsUp, MessageSquareWarning } from 'lucide-react'
+import { CheckCircle2, FileText, Paperclip, Pencil, Plus, Send, ThumbsUp, MessageSquareWarning } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useParams } from 'react-router'
 import { toast } from 'sonner'
 import { Cargando } from '@/components/aldia/Cargando'
+import { DialogoTransicion } from '@/components/aldia/DialogoTransicion'
+import { AccionesFila, Dato, Fila, Seccion, tarjeta } from '@/components/aldia/Ficha'
 import { ChipEstado } from '@/components/aldia/ChipEstado'
 import { EstadoVacio } from '@/components/aldia/EstadoVacio'
 import { Hero } from '@/components/aldia/Hero'
+import { Niveles } from '@/components/aldia/Niveles'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -18,7 +21,8 @@ import { t } from '@/i18n'
 import { formatoFecha, formatoFechaHora } from '@/lib/fechas'
 import { mensajeError } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
-import { AnsDialogo, DocumentoDialogo, DotacionDialogo, ObligacionDialogo, type Opcion } from './Dialogos'
+import type { Opcion } from '@/components/aldia/Formulario'
+import { AnsDialogo, DocumentoDialogo, DotacionDialogo, ObligacionDialogo } from './Dialogos'
 import {
   abrirArchivo, useAns, useAplicarNorma, useAprobaciones, useArchivos, useBajaFila, useDocumentos, useDotacion,
   useExclusion, useIndicadores, useNormasServicio, useObligaciones, useServicio, useSubirArchivo, useTransicion,
@@ -26,7 +30,6 @@ import {
 } from './hooks'
 import { faltantesParaEnviar, filaEditable, modoDefinicion, nivelHabilitado, puedeAgregar, type ModoDefinicion } from './reglas'
 
-const tarjeta = 'rounded-xl bg-card p-4 shadow-sm md:p-5'
 const numero = (n: number | null) => (n === null ? '' : n.toLocaleString('es-AR'))
 const alError = { onError: (e: unknown) => toast.error(mensajeError(e)) }
 
@@ -73,7 +76,7 @@ export function Definicion() {
     <>
       <Hero titulo={s.nombre} subtitulo={`${s.codigo} · ${s.cliente_nombre}${s.cliente_area ? ` · ${s.cliente_area}` : ''}`}
         acciones={<ChipEstado estado={s.estado} texto={t(`estados_servicio.${s.estado}`)} className="text-sm" />} />
-      <Niveles estado={s.estado} />
+      <Niveles servicio={s.id} estado={s.estado} actual={1} />
       <Circuito servicio={s.id} estado={s.estado} docs={docs} obls={obls} />
 
       <Tabs defaultValue="ficha">
@@ -109,42 +112,7 @@ export function Definicion() {
   )
 }
 
-function Dato({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
-  return (
-    <div>
-      <dt className="text-[13px] font-semibold text-muted-foreground">{etiqueta}</dt>
-      <dd className="mt-0.5">{children}</dd>
-    </div>
-  )
-}
-
 // --- Niveles y circuito ----------------------------------------------------------
-
-function Niveles({ estado }: { estado: string }) {
-  const niveles = [1, 2, 3] as const
-  return (
-    <ol className="mb-4 grid gap-2 sm:grid-cols-3" aria-label={t('nivel1.niveles')}>
-      {niveles.map((n) => {
-        const h = nivelHabilitado(n, estado)
-        return (
-          <li key={n} className={cn('flex items-start gap-3 rounded-xl border p-3',
-            n === 1 ? 'border-petroleo-600 bg-card' : h.habilitado ? 'bg-card' : 'bg-muted/60 text-muted-foreground')}>
-            <span className={cn('grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold',
-              h.habilitado ? 'bg-petroleo-700 text-white' : 'bg-muted-foreground/20')}>
-              {h.habilitado ? n : <Lock className="size-4" aria-hidden="true" />}
-            </span>
-            <span className="min-w-0">
-              <span className="block font-semibold">{t(`nivel1.nivel_${n}`)}</span>
-              <span className="block text-[13px]">
-                {h.habilitado ? (n === 1 ? t('nivel1.estas_aca') : t('nivel1.habilitado')) : t(`nivel1.bloqueo_${h.motivo}`)}
-              </span>
-            </span>
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
 
 function Circuito({ servicio, estado, docs, obls }: {
   servicio: string; estado: string; docs: { tipo_doc: string; activo: boolean }[]; obls: { activo: boolean }[]
@@ -210,7 +178,8 @@ function Circuito({ servicio, estado, docs, obls }: {
         <div className="min-w-0 flex-1">{texto}</div>
         {acciones && <div className="flex flex-wrap gap-2">{acciones}</div>}
       </section>
-      <DialogoTransicion accion={dialogo} onCerrar={() => setDialogo(null)} pendiente={transicion.isPending}
+      <DialogoTransicion accion={dialogo} textos="nivel1.circuito" obligatorio={dialogo === 'observar_n1'}
+        onCerrar={() => setDialogo(null)} pendiente={transicion.isPending}
         onConfirmar={(comentario) => transicion.mutate({ accion: dialogo!, comentario }, {
           onSuccess: () => { toast.success(t(`nivel1.circuito.hecho_${dialogo}`)); setDialogo(null) },
           ...alError,
@@ -219,53 +188,7 @@ function Circuito({ servicio, estado, docs, obls }: {
   )
 }
 
-function DialogoTransicion({ accion, onCerrar, onConfirmar, pendiente }: {
-  accion: AccionCircuito | null; onCerrar: () => void; onConfirmar: (comentario: string) => void; pendiente: boolean
-}) {
-  const [comentario, setComentario] = useState('')
-  const obligatorio = accion === 'observar_n1'
-  const faltaComentario = obligatorio && comentario.trim() === ''
-  return (
-    <Dialog open={!!accion} onOpenChange={(v) => { if (!v) { onCerrar(); setComentario('') } }}>
-      <DialogContent className="sm:max-w-lg">
-        {accion && <>
-          <DialogHeader>
-            <DialogTitle>{t(`nivel1.circuito.titulo_${accion}`)}</DialogTitle>
-            <DialogDescription>{t(`nivel1.circuito.detalle_${accion}`)}</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-1.5">
-            <Label htmlFor="comentario">{obligatorio ? t('nivel1.circuito.comentario_obligatorio') : t('nivel1.circuito.comentario')}</Label>
-            <Textarea id="comentario" rows={3} value={comentario} onChange={(e) => setComentario(e.target.value)} />
-          </div>
-          <DialogFooter>
-            <Button variant="outline" className="h-11" onClick={() => { onCerrar(); setComentario('') }}>{t('comun.cancelar')}</Button>
-            <Button className="h-11 font-semibold" disabled={pendiente || faltaComentario}
-              onClick={() => { onConfirmar(comentario); setComentario('') }}>
-              {t(`nivel1.circuito.confirmar_${accion}`)}
-            </Button>
-          </DialogFooter>
-        </>}
-      </DialogContent>
-    </Dialog>
-  )
-}
-
 // --- Piezas comunes de las listas ---------------------------------------------
-
-function Seccion({ titulo, ayuda, accion, children }: { titulo: string; ayuda?: string; accion?: ReactNode; children: ReactNode }) {
-  return (
-    <section className={tarjeta}>
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-bold">{titulo}</h2>
-          {ayuda && <p className="text-sm text-muted-foreground">{ayuda}</p>}
-        </div>
-        {accion}
-      </div>
-      {children}
-    </section>
-  )
-}
 
 function BotonAgregar({ ctx, texto, onClick }: { ctx: Ctx; texto: string; onClick: () => void }) {
   if (!ctx.gestiona || !puedeAgregar(ctx.modo)) return null
@@ -278,27 +201,6 @@ function Marcas({ congelado, adenda, activo }: { congelado: boolean; adenda: boo
     {adenda && <ChipEstado tono="info" texto={t('nivel1.de_adenda')} />}
     {!activo && <ChipEstado tono="neutro" texto={t('servicios.dado_de_baja')} />}
   </>
-}
-
-function AccionesFila({ editable, activo, onEditar, onActivar }: {
-  editable: boolean; activo: boolean; onEditar: () => void; onActivar: (activo: boolean) => void
-}) {
-  if (!editable) return null
-  return (
-    <div className="flex gap-1">
-      {activo && <Button variant="ghost" className="h-11" onClick={onEditar}><Pencil /> {t('comun.editar')}</Button>}
-      <Button variant="ghost" className="h-11" onClick={() => onActivar(!activo)}>{activo ? t('comun.dar_de_baja') : t('comun.reactivar')}</Button>
-    </div>
-  )
-}
-
-function Fila({ inactiva, children, acciones }: { inactiva: boolean; children: ReactNode; acciones?: ReactNode }) {
-  return (
-    <li className={cn('flex flex-wrap items-start justify-between gap-2 py-3', inactiva && 'opacity-60')}>
-      <div className="min-w-0 flex-1">{children}</div>
-      {acciones}
-    </li>
-  )
 }
 
 // --- Documentos --------------------------------------------------------------
