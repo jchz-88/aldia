@@ -43,7 +43,7 @@ Windows, carpeta del repositorio `C:\Users\User1\Documents\PortalMDA`. Node.js, 
 
 ## Etapa actual
 
-**Etapa 2 · Nivel 1 · Definición del servicio** (ver `docs/PLAN.md` §13, §5.3 y §7.1). Etapa 1 cerrada y aprobada por JC el 09/12/2026 (bitácora `docs/bitacora/etapa-1.md`). Al cerrar cada etapa, actualizá esta sección.
+**Etapa 3 · Niveles 2 y 3 · Construcción y administración del servicio** (ver `docs/PLAN.md` §13, §5.4, §5.5 y §7.1). Etapa 2 cerrada y aprobada por JC el 09/12/2026 (bitácora `docs/bitacora/etapa-2.md`). Al cerrar cada etapa, actualizá esta sección.
 
 ## Lo que ya existe (Etapa 1)
 
@@ -51,4 +51,11 @@ Windows, carpeta del repositorio `C:\Users\User1\Documents\PortalMDA`. Node.js, 
 - Funciones de negocio en el esquema `app`, expuesto en la API: desde el frontend, `supabase.schema('app').rpc(...)` (`rpc` en `src/lib/supabase.ts`).
 - Pantallas: ingreso con invitación, Inicio, Servicios, Usuarios y Configuración. Permisos en el cliente: `useOrganizacion().puede(modulo, verbo, servicio)`.
 - Pruebas: `npm run db:test` (pgTAP), `npm test` (Vitest), `npm run db:reset` + `npm run test:e2e` (Playwright). Semilla de desarrollo ficticia en `supabase/seed/00_dev.sql`.
+## Lo que ya existe (Etapa 2)
+
+- Nivel 1 con RLS: `documentos_contractuales` (archivos en `adjuntos`, módulo `nivel1`), `obligaciones`, `ans`, `requisitos_dotacion`, `aprobaciones` e `indicadores` (adelantada por D-012; se ve con `nivel2`, todavía sin edición).
+- Reglas de edición (D-013, D-014) en `app.proteger_definicion`: Borrador editable, revisión bloqueada, lo aprobado en N1 queda con `congelado = true` y los cambios entran por adenda (con vigencia desde). Espejo en el cliente: `src/features/definicion/reglas.ts`.
+- `app.servicio_transicion(servicio, accion, comentario)`: `enviar_revision`, `aprobar_n1` (congela y genera indicadores con `app.generar_indicador`) y `observar_n1`. N2, N3, suspender y finalizar se suman en la Etapa 3.
+- Pantalla `/s/:id/definicion` y entrada «Definición» en el menú. Semilla con Administración y un pliego ficticio de Logística del Sur en Borrador.
+
 - La configuración del proyecto de demo se cambia desde el panel de Supabase, nunca con `supabase config push` (D-011). Las migraciones van a la demo con `supabase db push --remote`, con OK de JC.

@@ -1,5 +1,6 @@
 import { Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { Cargando } from '@/components/aldia/Cargando'
 import { ChipEstado } from '@/components/aldia/ChipEstado'
@@ -57,7 +58,7 @@ export function Servicios() {
                 {lista.map((s) => (
                   <TableRow key={s.id} className={cn(!s.activo && 'opacity-60')}>
                     <TableCell className="font-mono text-[13px]">{s.codigo}</TableCell>
-                    <TableCell className="font-semibold">{s.nombre}</TableCell>
+                    <TableCell className="font-semibold"><NombreServicio s={s} /></TableCell>
                     <TableCell>{s.cliente_nombre}{s.cliente_area && <span className="text-muted-foreground"> · {s.cliente_area}</span>}</TableCell>
                     <TableCell>{s.pm?.nombre ?? <span className="text-muted-foreground">{t('servicios.sin_pm')}</span>}</TableCell>
                     <TableCell>{formatoFecha(s.fecha_inicio)}</TableCell>
@@ -81,7 +82,7 @@ export function Servicios() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-mono text-[13px] text-muted-foreground">{s.codigo}</p>
-                    <p className="font-semibold">{s.nombre}</p>
+                    <p className="font-semibold"><NombreServicio s={s} /></p>
                     <p className="text-sm text-muted-foreground">{s.cliente_nombre} · {s.pm?.nombre ?? t('servicios.sin_pm')}</p>
                   </div>
                   {s.activo ? <ChipEstado estado={s.estado} texto={t(`estados_servicio.${s.estado}`)} />
@@ -96,6 +97,18 @@ export function Servicios() {
       )}
       <ServicioDialogo abierto={dialogo.abierto} servicio={dialogo.servicio} onCerrar={() => setDialogo({ abierto: false })} />
     </>
+  )
+}
+
+/** Nombre con enlace a la definición si el perfil ve el nivel 1 del servicio. */
+function NombreServicio({ s }: { s: Servicio }) {
+  const o = useOrganizacion()
+  if (!s.activo || !o.puede('nivel1', 'V', s.id)) return <>{s.nombre}</>
+  return (
+    <Link to={`/s/${s.id}/definicion`} className="inline-flex min-h-11 items-center text-petroleo-700 underline-offset-4 hover:underline"
+      title={t('servicios.ver_definicion')} onClick={() => o.elegirServicio(s.id)}>
+      {s.nombre}
+    </Link>
   )
 }
 

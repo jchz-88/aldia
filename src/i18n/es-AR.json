@@ -68,7 +68,9 @@
   "validacion": {
     "contrasena_corta": "La contraseña necesita al menos 8 caracteres.",
     "hasta_auditor": "Para Auditoría la fecha de fin es obligatoria.",
-    "hasta_antes": "La fecha de fin no puede ser anterior al inicio."
+    "hasta_antes": "La fecha de fin no puede ser anterior al inicio.",
+    "numero": "Escribí un número.",
+    "entero_positivo": "Escribí un número entero mayor que cero."
   },
   "nav": {
     "lo_mio": "Lo mío",
@@ -81,7 +83,8 @@
     "organizacion": "Organización",
     "servicio_actual": "Servicio",
     "sin_servicio": "Elegí un servicio",
-    "menu": "Menú"
+    "menu": "Menú",
+    "definicion": "Definición"
   },
   "campanita": {
     "titulo": "Avisos",
@@ -191,7 +194,8 @@
     "inicio": "Inicio",
     "fin": "Fin",
     "creado": "Servicio creado: {{codigo}}.",
-    "dado_de_baja": "Dado de baja"
+    "dado_de_baja": "Dado de baja",
+    "ver_definicion": "Ver la definición"
   },
   "usuarios": {
     "titulo": "Usuarios",
@@ -260,5 +264,190 @@
     "despues": "Después",
     "quien": "Quién",
     "cuando": "Cuándo"
+  },
+  "nivel1": {
+    "no_encontrado": "No encontramos este servicio o no lo tenés asignado.",
+    "elegi": "Elegí una opción",
+    "periodo": "Período del contrato",
+    "niveles": "Niveles del servicio",
+    "nivel_1": "1 · Definición",
+    "nivel_2": "2 · Construcción",
+    "nivel_3": "3 · Administración",
+    "estas_aca": "Estás acá",
+    "habilitado": "Habilitado",
+    "bloqueo_n1": "🔒 Falta aprobar la definición",
+    "bloqueo_n2": "🔒 Falta aprobar la construcción",
+    "aprobado": "Aprobado",
+    "de_adenda": "Adenda",
+    "solo_adenda": "La definición ya está aprobada: lo que cargues ahora entra como parte de una adenda.",
+    "vigencia_desde": "Vigente desde",
+    "vigencia_hasta": "Vigente hasta",
+    "vigencia_obligatoria": "En una adenda la fecha de inicio es obligatoria.",
+    "vigente": "Vigente {{desde}} – {{hasta}}",
+    "pestanas": {
+      "ficha": "Ficha",
+      "documentos": "Documentos",
+      "obligaciones": "Obligaciones",
+      "ans": "ANS",
+      "dotacion": "Dotación exigida",
+      "normas": "Normas",
+      "aprobacion": "Aprobación N1"
+    },
+    "circuito": {
+      "borrador": "Cargá documentos, obligaciones, ANS y dotación. Cuando la definición esté completa, enviala a revisión.",
+      "observada": "{{persona}} pidió correcciones:",
+      "falta": "Para enviarla falta:",
+      "falta_pliego": "el pliego o el contrato",
+      "falta_obligacion": "al menos una obligación",
+      "enviar": "Enviar a revisión",
+      "revision": "La definición está en revisión. Mientras tanto no se puede editar.",
+      "pedido": "La envió {{persona}} el {{fecha}}.",
+      "observar": "Observar",
+      "aprobar": "Aprobar N1",
+      "finalizado": "El servicio está finalizado: la definición queda como consulta.",
+      "aprobada": "Definición aprobada por {{persona}} el {{fecha}}",
+      "aprobada_detalle": "Lo aprobado quedó congelado. Para sumar cambios del cliente, cargá una adenda con su vigencia.",
+      "comentario": "Comentario (opcional)",
+      "comentario_obligatorio": "¿Qué hay que corregir?",
+      "titulo_enviar_revision": "Enviar la definición a revisión",
+      "detalle_enviar_revision": "Dirección recibe un aviso para aprobarla u observarla. Mientras tanto nadie la edita.",
+      "confirmar_enviar_revision": "Enviar",
+      "titulo_aprobar_n1": "Aprobar la compuerta N1",
+      "detalle_aprobar_n1": "Lo cargado queda congelado, se generan los indicadores desde los ANS y se abre el nivel 2.",
+      "confirmar_aprobar_n1": "Aprobar",
+      "titulo_observar_n1": "Observar la definición",
+      "detalle_observar_n1": "El servicio vuelve a Borrador y quien la envió recibe tu comentario.",
+      "confirmar_observar_n1": "Observar",
+      "hecho_enviar_revision": "Listo, la definición está en revisión.",
+      "hecho_aprobar_n1": "Compuerta N1 aprobada. Se abrió el nivel 2.",
+      "hecho_observar_n1": "Listo, la definición volvió a Borrador con tu observación."
+    },
+    "documentos": {
+      "ayuda": "Pliego, contrato, anexos y adendas, con su archivo.",
+      "nuevo": "Nuevo documento",
+      "nueva_adenda": "Cargar adenda",
+      "editar": "Editar documento",
+      "vacio": "Todavía no hay documentos. Empezá por el pliego o el contrato.",
+      "tipo": "Tipo",
+      "numero": "Número",
+      "titulo": "Título",
+      "version": "Versión",
+      "fecha": "Fecha del documento",
+      "descripcion": "Descripción",
+      "version_n": "versión {{v}}",
+      "adjuntar": "Adjuntar archivo",
+      "subido": "Archivo adjuntado.",
+      "muy_grande": "El archivo pesa más de 20 MB."
+    },
+    "tipos_doc": {
+      "pliego": "Pliego",
+      "contrato": "Contrato",
+      "anexo": "Anexo",
+      "adenda": "Adenda",
+      "otro": "Otro"
+    },
+    "obligaciones": {
+      "ayuda": "Todo lo que exige el contrato, como datos: ANS, dotación, horarios, canales, entregables, penalidades.",
+      "nueva": "Nueva obligación",
+      "editar": "Editar obligación",
+      "vacio": "Todavía no hay obligaciones. Cargá lo que pide el pliego, una por fila.",
+      "tipo": "Tipo",
+      "documento": "Documento de origen",
+      "sin_documento": "Sin documento",
+      "descripcion": "Qué exige",
+      "referencia": "Referencia",
+      "referencia_ayuda": "Cláusula o página donde lo dice.",
+      "frecuencia": "Frecuencia",
+      "responsable": "Responsable",
+      "sin_responsable": "Sin responsable",
+      "a_cargo": "a cargo de {{persona}}"
+    },
+    "tipos_obligacion": {
+      "ans": "ANS",
+      "dotacion": "Dotación",
+      "certificacion": "Certificación",
+      "horario": "Horario",
+      "canal": "Canal",
+      "entregable": "Entregable",
+      "penalidad": "Penalidad",
+      "otro": "Otro"
+    },
+    "ans": {
+      "ayuda": "Cada ANS medible: al aprobar N1 se convierte en un indicador.",
+      "nuevo": "Nuevo ANS",
+      "editar": "Editar ANS",
+      "vacio": "Todavía no hay ANS.",
+      "sin_obligacion": "Primero cargá una obligación de tipo ANS.",
+      "obligacion": "Obligación",
+      "nombre": "Nombre",
+      "metrica": "Métrica",
+      "prioridad": "Prioridad",
+      "todas": "Todas",
+      "sentido": "Cumple si es",
+      "meta": "Meta",
+      "unidad": "Unidad",
+      "ventana": "Se mide",
+      "penalidad": "Penalidad",
+      "penalidad_ayuda": "Como dice el contrato. AlDía no calcula montos."
+    },
+    "sentidos": {
+      "mayor_igual": "Mayor o igual a la meta",
+      "menor_igual": "Menor o igual a la meta"
+    },
+    "sentidos_corto": {
+      "mayor_igual": "≥",
+      "menor_igual": "≤"
+    },
+    "ventanas": {
+      "diaria": "Diaria",
+      "semanal": "Semanal",
+      "mensual": "Mensual",
+      "trimestral": "Trimestral"
+    },
+    "dotacion": {
+      "ayuda": "Personas y perfiles que exige el contrato. En el nivel 3 se compara con la dotación real.",
+      "nueva": "Nuevo requisito",
+      "editar": "Editar requisito",
+      "vacio": "Todavía no hay dotación exigida.",
+      "sin_obligacion": "Primero cargá una obligación de tipo Dotación.",
+      "obligacion": "Obligación",
+      "puesto": "Puesto",
+      "cantidad": "Cantidad",
+      "turno": "Turno",
+      "certificacion": "Certificación exigida",
+      "total": "Total exigido: {{n}} personas",
+      "linea": "{{n}} × {{puesto}}",
+      "turno_n": "Turno {{turno}}",
+      "certificacion_n": "Exige {{cert}}"
+    },
+    "normas": {
+      "ayuda": "Marcá las normas que aplica el servicio y justificá cada exclusión.",
+      "ayuda_lectura": "Normas que aplica el servicio y sus exclusiones. Las configuran el PM y el Dueño del SGC.",
+      "resumen": "{{n}} requisitos · {{excluidos}} excluidos",
+      "no_aplica": "No aplica",
+      "ver_requisitos": "Ver requisitos",
+      "excluido": "Excluido",
+      "excluir": "Excluir",
+      "incluir": "Volver a incluir",
+      "excluir_titulo": "Excluir un requisito",
+      "justificacion": "¿Por qué no aplica a este servicio?"
+    },
+    "aprobacion": {
+      "titulo": "Rondas de la compuerta N1",
+      "ayuda": "Cada envío a revisión y la decisión de Dirección.",
+      "vacio": "Todavía no se envió a revisión.",
+      "pendiente": "Pendiente",
+      "aprobada": "Aprobada",
+      "observada": "Observada",
+      "pedida": "Enviada por {{persona}} el {{fecha}}",
+      "resuelta": "{{persona}} decidió el {{fecha}}."
+    },
+    "indicadores": {
+      "titulo": "Indicadores generados",
+      "ayuda": "Nacieron de los ANS al aprobar N1. Se ajustan en el nivel 2.",
+      "vacio": "No se generaron indicadores: la definición no tenía ANS.",
+      "fuente_importacion": "Desde la importación de tickets",
+      "fuente_manual": "Carga manual"
+    }
   }
 }

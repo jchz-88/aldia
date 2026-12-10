@@ -47,7 +47,8 @@ select app.asignar('00000000-0000-0000-0000-000000000003', 'pm',
 -- ---------------------------------------------------------------------------
 
 select is((select count(*)::int from public.plantillas_aviso where organizacion_id = current_setting('test.org')::uuid),
-  1, 'La organización nueva recibe las plantillas de aviso por defecto');
+  (select count(*)::int from public.plantillas_aviso where organizacion_id is null and activo),
+  'La organización nueva recibe las plantillas de aviso por defecto');
 select is((select asunto from public.notificaciones where tipo = 'asignacion_nueva'),
   'Tenés un perfil nuevo en Mesa Ficticia S.A.', 'El primer Admin recibe el aviso de su perfil');
 select is((select texto from public.notificaciones where tipo = 'asignacion_nueva'),

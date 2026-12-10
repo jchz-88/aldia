@@ -14,6 +14,9 @@ export type Database = {
             "aceptar_invitacion":
 { Args: { "token": string }; Returns: string
                            },
+"aprobadores":
+{ Args: { "modulo": string,"org": string,"servicio": string }; Returns: string[]
+                           },
 "asignar":
 { Args: { "desde"?: string,"equipo"?: string,"hasta"?: string,"org": string,"perfil": string,"servicio"?: string,"usuario": string }; Returns: string
                            },
@@ -29,6 +32,9 @@ export type Database = {
 "crear_organizacion":
 { Args: { "admin_id"?: string,"cuit"?: string,"nombre": string }; Returns: string
                            },
+"documento_es_adenda":
+{ Args: { "documento": string }; Returns: boolean
+                           },
 "equipos_visibles":
 { Args: { "servicio": string }; Returns: string[]
                            },
@@ -40,6 +46,9 @@ export type Database = {
                            },
 "es_operador":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"generar_indicador":
+{ Args: { "ans_id": string }; Returns: string
                            },
 "hash_token":
 { Args: { "token": string }; Returns: string
@@ -98,6 +107,9 @@ export type Database = {
                            },
 "revocar_invitacion":
 { Args: { "invitacion": string }; Returns: undefined
+                           },
+"servicio_transicion":
+{ Args: { "accion": string,"comentario"?: string,"servicio": string }; Returns: string
                            },
 "servicios_visibles":
 { Args: Record<PropertyKey, never>; Returns: string[]
@@ -167,6 +179,64 @@ isOneToOne: false
     },{
       foreignKeyName: "adjuntos_subido_por_fkey"
       columns: ["subido_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ans": {
+                  Row: {
+                    "activo": boolean,"actualizado_en": string,"codigo": string,"congelado": boolean,"creado_en": string,"creado_por": string | null,"id": string,"meta": number,"metrica": string,"nombre": string,"obligacion_id": string,"organizacion_id": string,"prioridad": string | null,"regla_penalidad": string | null,"sentido": string,"servicio_id": string,"unidad": string,"ventana": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"actualizado_en"?: string,"codigo"?: string,"congelado"?: boolean,"creado_en"?: string,"creado_por"?: string | null,"id"?: string,"meta": number,"metrica": string,"nombre": string,"obligacion_id": string,"organizacion_id": string,"prioridad"?: string | null,"regla_penalidad"?: string | null,"sentido": string,"servicio_id": string,"unidad": string,"ventana"?: string
+                  }
+                  Update: {
+                    "activo"?: boolean,"actualizado_en"?: string,"codigo"?: string,"congelado"?: boolean,"creado_en"?: string,"creado_por"?: string | null,"id"?: string,"meta"?: number,"metrica"?: string,"nombre"?: string,"obligacion_id"?: string,"organizacion_id"?: string,"prioridad"?: string | null,"regla_penalidad"?: string | null,"sentido"?: string,"servicio_id"?: string,"unidad"?: string,"ventana"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ans_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ans_obligacion_id_servicio_id_organizacion_id_fkey"
+      columns: ["obligacion_id","servicio_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "obligaciones"
+      referencedColumns: ["id","servicio_id","organizacion_id"]
+    }
+                  ]
+                },"aprobaciones": {
+                  Row: {
+                    "comentario": string | null,"comentario_solicitud": string | null,"compuerta": string,"id": string,"organizacion_id": string,"resuelto_en": string | null,"resuelto_por": string | null,"resultado": string,"servicio_id": string,"solicitado_en": string,"solicitado_por": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comentario"?: string | null,"comentario_solicitud"?: string | null,"compuerta": string,"id"?: string,"organizacion_id": string,"resuelto_en"?: string | null,"resuelto_por"?: string | null,"resultado"?: string,"servicio_id": string,"solicitado_en"?: string,"solicitado_por"?: string | null
+                  }
+                  Update: {
+                    "comentario"?: string | null,"comentario_solicitud"?: string | null,"compuerta"?: string,"id"?: string,"organizacion_id"?: string,"resuelto_en"?: string | null,"resuelto_por"?: string | null,"resultado"?: string,"servicio_id"?: string,"solicitado_en"?: string,"solicitado_por"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "aprobaciones_resuelto_por_fkey"
+      columns: ["resuelto_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "aprobaciones_servicio_id_organizacion_id_fkey"
+      columns: ["servicio_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "servicios"
+      referencedColumns: ["id","organizacion_id"]
+    },{
+      foreignKeyName: "aprobaciones_solicitado_por_fkey"
+      columns: ["solicitado_por"]
 isOneToOne: false
       referencedRelation: "usuarios"
       referencedColumns: ["id"]
@@ -286,6 +356,32 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "organizaciones"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"documentos_contractuales": {
+                  Row: {
+                    "activo": boolean,"actualizado_en": string,"congelado": boolean,"creado_en": string,"creado_por": string | null,"descripcion": string | null,"fecha": string | null,"id": string,"numero": string | null,"organizacion_id": string,"servicio_id": string,"tipo_doc": string,"titulo": string,"version": string | null,"vigencia_desde": string | null,"vigencia_hasta": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"actualizado_en"?: string,"congelado"?: boolean,"creado_en"?: string,"creado_por"?: string | null,"descripcion"?: string | null,"fecha"?: string | null,"id"?: string,"numero"?: string | null,"organizacion_id": string,"servicio_id": string,"tipo_doc": string,"titulo": string,"version"?: string | null,"vigencia_desde"?: string | null,"vigencia_hasta"?: string | null
+                  }
+                  Update: {
+                    "activo"?: boolean,"actualizado_en"?: string,"congelado"?: boolean,"creado_en"?: string,"creado_por"?: string | null,"descripcion"?: string | null,"fecha"?: string | null,"id"?: string,"numero"?: string | null,"organizacion_id"?: string,"servicio_id"?: string,"tipo_doc"?: string,"titulo"?: string,"version"?: string | null,"vigencia_desde"?: string | null,"vigencia_hasta"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "documentos_contractuales_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documentos_contractuales_servicio_id_organizacion_id_fkey"
+      columns: ["servicio_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "servicios"
+      referencedColumns: ["id","organizacion_id"]
     }
                   ]
                 },"equipos": {
@@ -410,6 +506,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"indicadores": {
+                  Row: {
+                    "activo": boolean,"actualizado_en": string,"ans_id": string | null,"codigo": string,"creado_en": string,"creado_por": string | null,"formula": string | null,"frecuencia": string | null,"fuente": string,"id": string,"meta": number | null,"nombre": string,"organizacion_id": string,"responsable_id": string | null,"sentido": string | null,"servicio_id": string,"umbral_alerta": number | null,"unidad": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"actualizado_en"?: string,"ans_id"?: string | null,"codigo"?: string,"creado_en"?: string,"creado_por"?: string | null,"formula"?: string | null,"frecuencia"?: string | null,"fuente"?: string,"id"?: string,"meta"?: number | null,"nombre": string,"organizacion_id": string,"responsable_id"?: string | null,"sentido"?: string | null,"servicio_id": string,"umbral_alerta"?: number | null,"unidad"?: string | null
+                  }
+                  Update: {
+                    "activo"?: boolean,"actualizado_en"?: string,"ans_id"?: string | null,"codigo"?: string,"creado_en"?: string,"creado_por"?: string | null,"formula"?: string | null,"frecuencia"?: string | null,"fuente"?: string,"id"?: string,"meta"?: number | null,"nombre"?: string,"organizacion_id"?: string,"responsable_id"?: string | null,"sentido"?: string | null,"servicio_id"?: string,"umbral_alerta"?: number | null,"unidad"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "indicadores_ans_id_servicio_id_organizacion_id_fkey"
+      columns: ["ans_id","servicio_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "ans"
+      referencedColumns: ["id","servicio_id","organizacion_id"]
+    },{
+      foreignKeyName: "indicadores_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "indicadores_responsable_id_fkey"
+      columns: ["responsable_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "indicadores_servicio_id_organizacion_id_fkey"
+      columns: ["servicio_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "servicios"
+      referencedColumns: ["id","organizacion_id"]
+    }
+                  ]
                 },"invitaciones": {
                   Row: {
                     "aceptada_en": string | null,"aceptada_por": string | null,"activo": boolean,"actualizado_en": string,"correo": string,"creado_en": string,"desde": string,"equipo_id": string | null,"estado": string,"hasta": string | null,"id": string,"invitado_por": string | null,"organizacion_id": string,"perfil": string,"servicio_id": string | null,"token_hash": string,"vence_en": string
@@ -524,6 +658,44 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "usuarios"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"obligaciones": {
+                  Row: {
+                    "activo": boolean,"actualizado_en": string,"codigo": string,"congelado": boolean,"creado_en": string,"creado_por": string | null,"descripcion": string,"documento_id": string | null,"frecuencia": string | null,"id": string,"organizacion_id": string,"referencia": string | null,"responsable_id": string | null,"servicio_id": string,"tipo_obligacion": string,"vigencia_desde": string | null,"vigencia_hasta": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"actualizado_en"?: string,"codigo"?: string,"congelado"?: boolean,"creado_en"?: string,"creado_por"?: string | null,"descripcion": string,"documento_id"?: string | null,"frecuencia"?: string | null,"id"?: string,"organizacion_id": string,"referencia"?: string | null,"responsable_id"?: string | null,"servicio_id": string,"tipo_obligacion": string,"vigencia_desde"?: string | null,"vigencia_hasta"?: string | null
+                  }
+                  Update: {
+                    "activo"?: boolean,"actualizado_en"?: string,"codigo"?: string,"congelado"?: boolean,"creado_en"?: string,"creado_por"?: string | null,"descripcion"?: string,"documento_id"?: string | null,"frecuencia"?: string | null,"id"?: string,"organizacion_id"?: string,"referencia"?: string | null,"responsable_id"?: string | null,"servicio_id"?: string,"tipo_obligacion"?: string,"vigencia_desde"?: string | null,"vigencia_hasta"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "obligaciones_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "obligaciones_documento_id_servicio_id_organizacion_id_fkey"
+      columns: ["documento_id","servicio_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "documentos_contractuales"
+      referencedColumns: ["id","servicio_id","organizacion_id"]
+    },{
+      foreignKeyName: "obligaciones_responsable_id_fkey"
+      columns: ["responsable_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "obligaciones_servicio_id_organizacion_id_fkey"
+      columns: ["servicio_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "servicios"
+      referencedColumns: ["id","organizacion_id"]
     }
                   ]
                 },"operadores_plataforma": {
@@ -682,6 +854,32 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "normas"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"requisitos_dotacion": {
+                  Row: {
+                    "activo": boolean,"actualizado_en": string,"cantidad": number,"certificacion_exigida": string | null,"congelado": boolean,"creado_en": string,"creado_por": string | null,"id": string,"obligacion_id": string,"organizacion_id": string,"puesto_nombre": string,"servicio_id": string,"turno": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"actualizado_en"?: string,"cantidad": number,"certificacion_exigida"?: string | null,"congelado"?: boolean,"creado_en"?: string,"creado_por"?: string | null,"id"?: string,"obligacion_id": string,"organizacion_id": string,"puesto_nombre": string,"servicio_id": string,"turno"?: string | null
+                  }
+                  Update: {
+                    "activo"?: boolean,"actualizado_en"?: string,"cantidad"?: number,"certificacion_exigida"?: string | null,"congelado"?: boolean,"creado_en"?: string,"creado_por"?: string | null,"id"?: string,"obligacion_id"?: string,"organizacion_id"?: string,"puesto_nombre"?: string,"servicio_id"?: string,"turno"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "requisitos_dotacion_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "requisitos_dotacion_obligacion_id_servicio_id_organizacion_fkey"
+      columns: ["obligacion_id","servicio_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "obligaciones"
+      referencedColumns: ["id","servicio_id","organizacion_id"]
     }
                   ]
                 },"servicio_normas": {
