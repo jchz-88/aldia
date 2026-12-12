@@ -46,3 +46,16 @@ Prueba de cierre: un evento recorre todo el circuito, incluida una reapertura, y
 - Semilla: `calidad@austral.test` (Carmen Calidad); en Clínica Norte un evento por clasificar, uno cerrado sin acción, ACC-0001 en ejecución con una tarea vencida de la agente, ACC-0002 en verificación y ACC-0003 abierta; secretos de Vault para el correo local.
 - Revisión en el navegador: agente en celular (Mis pendientes, ficha, alta rápida de evento), TL y Calidad en escritorio (verificación con PDF).
 - Pruebas: **pgTAP 302** (nuevo `090_motor_acciones`, 59 casos, con el circuito completo y la reapertura; `010_aislamiento` suma eventos, acciones, tareas y pendientes), **Vitest 42**, **Playwright 27** (nuevo `acciones.e2e.ts`, la prueba de cierre en 8 pasos). `ingresar` de las pruebas acepta Inicio o Mis pendientes según el perfil.
+
+## Cierre
+
+**Prueba de cierre aprobada por JC el 12/12/2026**, en local con la semilla de desarrollo: la agente registra un evento; el PM lo clasifica Alta (sin opción de cerrar sin acción) y crea la acción para el TL; el TL hace el análisis con 5 porqués, arma el plan con una tarea de la agente y lo pasa a ejecución; la agente marca la tarea hecha; Calidad la declara no eficaz y la acción vuelve a análisis en la ronda 2; con una tarea nueva cumplida, Calidad la declara eficaz, la acción se cierra, el PDF se genera solo y el historial muestra las dos rondas.
+
+Definición de terminado: migraciones aplicadas en local; RLS en todas las tablas y aislamiento en verde (pgTAP 302); Vitest 42 y Playwright 27 en verde; pantallas probadas en escritorio y celular con agente, TL y Calidad; textos en `es-AR.json`; decisiones D-030 a D-034; bitácora y `CLAUDE.md` actualizados.
+
+**Demo:** sin subir. Falta, con OK de JC: `supabase db push --remote` de las dos migraciones, desplegar `enviar-avisos` (`--no-verify-jwt`) y `generar-pdf`, y cargar desde el panel `RESEND_API_KEY`, el secreto de avisos y los dos secretos de Vault (`aldia_url_funciones`, `aldia_secreto_avisos`).
+
+Pendientes que pasan a etapas siguientes:
+- Entorno local: arreglar el montaje de carpetas de Windows en Docker Desktop para que `supabase functions serve` funcione (hoy las funciones se prueban con `docker cp`).
+- Etapa 5: eventos que nacen de las auditorías de interacción (Calidad ya tiene R, D-034) y acciones que abre una medición fuera de meta.
+- Lint: avisos de `react-hooks` en `FichaAccion.tsx` (estado inicial en efectos) y `only-export-components` en `Bandeja.tsx` y `Acciones.tsx`; no rompen, conviene limpiarlos.
