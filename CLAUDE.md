@@ -43,7 +43,7 @@ Windows, carpeta del repositorio `C:\Users\User1\Documents\PortalMDA`. Node.js, 
 
 ## Etapa actual
 
-**Etapa 4 · Motor de acciones** (ver `docs/PLAN.md` §13, §5.6, §7.2, §8 pantallas 10 a 15 y §9). Etapa 3 cerrada y aprobada por JC el 09/12/2026 (bitácora `docs/bitacora/etapa-3.md`). Al cerrar cada etapa, actualizá esta sección.
+**Etapa 5 · Calidad operativa** (ver `docs/PLAN.md` §13 y **§17.3**). Etapa 4 cerrada y aprobada por JC el 12/12/2026 (bitácora `docs/bitacora/etapa-4.md`). Al cerrar cada etapa, actualizá esta sección.
 
 ## Lo que ya existe (Etapa 1)
 
@@ -66,5 +66,15 @@ Windows, carpeta del repositorio `C:\Users\User1\Documents\PortalMDA`. Node.js, 
 - Revisión diaria con `pg_cron` (D-017): job `aldia-revision-diaria` → `app.revision_diaria()` avisa certificaciones por vencer o vencidas y dotación faltante en la campanita.
 - Pantallas `/s/:id/construccion`, `/s/:id/equipo` y `/s/:id/persona/:uid`; componentes compartidos en `src/components/aldia/` (`Ficha`, `Niveles`, `Formulario`, `DialogoTransicion`). Menú con Construcción y Equipo; en celular, hasta cinco entradas abajo.
 - Semilla: Soporte Clínica Norte Listo para operar con equipo, faltante y certificación vencida (`pm.clinica@`, `tl@`, `rrhh@austral.test`).
+
+## Lo que ya existe (Etapa 4)
+
+- Motor con RLS: `eventos` (`EVT-0001`), `acciones` (`ACC-0001`) y `tareas` (con `ronda`). «Lo propio»: `app.ve_acciones` y `app.ve_accion`. Transiciones: `app.evento_transicion` (clasificar con gravedad fija, Alta y Crítica exigen acción, D-033), `app.accion_transicion` (análisis, ejecución con `app.checklist_accion`, verificación por Calidad y nunca por un responsable, D-032; no eficaz reabre con ronda + 1) y `app.tarea_accion_actualizar`. Calidad tiene A y R en acciones (D-034).
+- `historial` y adjuntos del módulo `acciones` siguen la visibilidad de cada acción o evento (`app.ve_historial`, `app.adjunto_permitido`). Personas asignables: `app.personas_servicio`. Las vistas `v_acciones` y `v_tareas` traen los nombres.
+- `app.mis_pendientes()`, `app.resolver_enlace` (`/r/<entidad>/<id>`), `app.pantalla_inicio()` por perfil (D-025: TL, agente, Calidad y supervisor entran a Mis pendientes). Job diario `aldia-vencimientos` → `app.vencimientos()` (absorbió `revision_diaria`); cola de correo con job `aldia-correos` y modo prueba (`correo_prueba`).
+- Edge Functions `enviar-avisos` (Resend, D-030; protegida con `x-aldia-secreto`) y `generar-pdf` (al cerrar la acción, D-031; hash en `historial`). Secretos locales en `supabase/functions/.env` (plantilla `.env.example`) y Vault.
+- Pantallas Mis pendientes, Calendario, Eventos, Acciones y ficha de acción (`src/features/acciones/`), con `MapaEtapas` y `Bandeja` en `src/components/aldia/`. Configuración dividida en `/org/configuracion` y `/org/sgc`.
+- Local en Windows: analytics apagado en `supabase/config.jsonc`; `supabase functions serve` se cuelga porque Docker no monta carpetas de Windows (ver bitácora de la Etapa 4).
+- Semilla: `calidad@austral.test`; en Clínica Norte, eventos y las acciones ACC-0001 (ejecución), ACC-0002 (verificación) y ACC-0003 (abierta).
 
 - La configuración del proyecto de demo se cambia desde el panel de Supabase, nunca con `supabase config push` (D-011). Las migraciones van a la demo con `supabase db push --remote`, con OK de JC.

@@ -12,6 +12,7 @@
 --   pm.clinica@austral.test  PM de «Soporte Clínica Norte» (servicio listo para operar)
 --   tl@austral.test          Team leader en Soporte Clínica Norte
 --   rrhh@austral.test        RRHH de Mesa Austral
+--   calidad@austral.test     Calidad de Mesa Austral (verifica la eficacia de las acciones)
 --   admin@boreal.test        Admin cuenta de Servicios Boreal S.R.L. (otra organización)
 
 create function pg_temp.usuario_prueba(id uuid, correo text, nombre text) returns void
@@ -38,6 +39,7 @@ select pg_temp.usuario_prueba('10000000-0000-0000-0000-000000000006', 'administr
 select pg_temp.usuario_prueba('10000000-0000-0000-0000-000000000007', 'pm.clinica@austral.test', 'Rocío PM');
 select pg_temp.usuario_prueba('10000000-0000-0000-0000-000000000008', 'tl@austral.test', 'Tomás Líder');
 select pg_temp.usuario_prueba('10000000-0000-0000-0000-000000000009', 'rrhh@austral.test', 'Rita RRHH');
+select pg_temp.usuario_prueba('10000000-0000-0000-0000-00000000000a', 'calidad@austral.test', 'Carmen Calidad');
 select pg_temp.usuario_prueba('20000000-0000-0000-0000-000000000001', 'admin@boreal.test', 'Bruno Boreal');
 
 insert into public.operadores_plataforma (usuario_id) values ('10000000-0000-0000-0000-000000000000');
@@ -54,7 +56,8 @@ select u, current_setting('dev.austral')::uuid
   from unnest(array['10000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000003',
                     '10000000-0000-0000-0000-000000000004', '10000000-0000-0000-0000-000000000005',
                     '10000000-0000-0000-0000-000000000006', '10000000-0000-0000-0000-000000000007',
-                    '10000000-0000-0000-0000-000000000008', '10000000-0000-0000-0000-000000000009']::uuid[]) u;
+                    '10000000-0000-0000-0000-000000000008', '10000000-0000-0000-0000-000000000009',
+                    '10000000-0000-0000-0000-00000000000a']::uuid[]) u;
 
 -- La Admin de Austral arma servicios y asigna perfiles.
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
@@ -76,6 +79,7 @@ select app.asignar('10000000-0000-0000-0000-000000000006', 'administracion', cur
 select app.asignar('10000000-0000-0000-0000-000000000007', 'pm', current_setting('dev.austral')::uuid, current_setting('dev.clinica')::uuid);
 select app.asignar('10000000-0000-0000-0000-000000000008', 'tl', current_setting('dev.austral')::uuid, current_setting('dev.clinica')::uuid);
 select app.asignar('10000000-0000-0000-0000-000000000009', 'rrhh', current_setting('dev.austral')::uuid);
+select app.asignar('10000000-0000-0000-0000-00000000000a', 'calidad', current_setting('dev.austral')::uuid);
 
 insert into public.equipos (organizacion_id, servicio_id, nombre) values
   (current_setting('dev.austral')::uuid, current_setting('dev.logistica')::uuid, 'Turno mañana'),
@@ -228,9 +232,90 @@ select current_setting('dev.austral')::uuid, '10000000-0000-0000-0000-0000000000
   from (values ('Atención al usuario', 3, 'Muy buen trato con admisión'), ('Gestión de incidentes', 1, 'Le falta priorizar')) v(competencia, nivel, comentario)
   join public.competencias c on c.nombre = v.competencia and c.organizacion_id = current_setting('dev.austral')::uuid;
 
--- La revisión diaria corre una vez para que los avisos de certificaciones ya estén.
+-- ---------------------------------------------------------------------------
+-- Motor de acciones en Clínica Norte (Etapa 4): un evento por clasificar, uno cerrado sin
+-- acción, una acción en ejecución con una tarea vencida del agente, una en verificación
+-- para Calidad y una recién abierta.
+-- ---------------------------------------------------------------------------
+
+select pg_temp.como('10000000-0000-0000-0000-000000000005');  -- Agente
+insert into public.eventos (organizacion_id, servicio_id, tipo_evento, descripcion, fecha_ocurrencia, ticket, contencion) values
+  (current_setting('dev.austral')::uuid, current_setting('dev.clinica')::uuid, 'Queja del cliente',
+   'Admisión reclamó que los pedidos de alta de usuarios tardan más de un día', now() - interval '6 days', 'CN-4512',
+   'Se dieron de alta a mano los tres usuarios pendientes'),
+  (current_setting('dev.austral')::uuid, current_setting('dev.clinica')::uuid, 'Error operativo',
+   'La impresora de pulseras de guardia quedó sin soporte durante el cambio de turno', now() - interval '1 day', 'CN-4630', null);
+select pg_temp.como('10000000-0000-0000-0000-000000000008');  -- TL
+insert into public.eventos (organizacion_id, servicio_id, tipo_evento, descripcion, fecha_ocurrencia) values
+  (current_setting('dev.austral')::uuid, current_setting('dev.clinica')::uuid, 'Error operativo',
+   'La planilla de guardias de la semana no estaba publicada el lunes', now() - interval '4 days');
+
+select pg_temp.como('10000000-0000-0000-0000-000000000007');  -- PM de Clínica clasifica
+select app.evento_transicion(id, 'clasificar', '{"clasificacion": "Observación", "gravedad": "baja"}')
+  from public.eventos where descripcion like 'La planilla de guardias%';
+select app.evento_transicion(id, 'cerrar_sin_accion', '{"motivo": "Se publicó en el momento y se agendó el recordatorio"}')
+  from public.eventos where descripcion like 'La planilla de guardias%';
+select app.evento_transicion(id, 'clasificar', '{"clasificacion": "No conformidad", "gravedad": "alta"}')
+  from public.eventos where ticket = 'CN-4512';
+select set_config('dev.acc_altas', app.evento_transicion(id, 'crear_accion',
+  '{"titulo": "Altas de usuarios fuera de plazo", "responsable_id": "10000000-0000-0000-0000-000000000008"}'), true)
+  from public.eventos where ticket = 'CN-4512';
+
+-- Acción manual por una queja, que llega a verificación.
+insert into public.acciones (organizacion_id, servicio_id, titulo, tipo_accion, origen, descripcion, responsable_id,
+                             metodo_analisis, analisis, causa_raiz, fecha_plan, metodo_verificacion, fecha_verificacion)
+values (current_setting('dev.austral')::uuid, current_setting('dev.clinica')::uuid,
+        'Encuesta de satisfacción con respuestas bajas en admisión', 'correctiva', 'queja',
+        'La jefa de admisión envió una queja formal por el trato telefónico', '10000000-0000-0000-0000-000000000007',
+        'ishikawa', '{"ishikawa": {"mano_obra": ["Agentes nuevos sin guion"], "metodo": ["No hay guion de llamadas"]}}',
+        'No existe un guion de atención telefónica para admisión', current_date + 5,
+        'Comparar la encuesta del mes siguiente con la actual', current_date + 3);
+select set_config('dev.acc_queja', (select id::text from public.acciones where origen = 'queja'), true);
+select app.accion_transicion(current_setting('dev.acc_queja')::uuid, 'iniciar_analisis');
+insert into public.tareas (organizacion_id, servicio_id, accion_id, titulo, responsable_id, fecha_limite) values
+  (current_setting('dev.austral')::uuid, current_setting('dev.clinica')::uuid, current_setting('dev.acc_queja')::uuid,
+   'Escribir el guion de llamadas de admisión', '10000000-0000-0000-0000-000000000007', current_date - 2);
+select app.accion_transicion(current_setting('dev.acc_queja')::uuid, 'pasar_a_ejecucion');
+select app.tarea_accion_actualizar(id, 'hecha', null, 'Guion publicado en la base de conocimiento')
+  from public.tareas where accion_id = current_setting('dev.acc_queja')::uuid;
+select app.accion_transicion(current_setting('dev.acc_queja')::uuid, 'pasar_a_verificacion');
+
+-- Acción recién abierta, sin análisis.
+insert into public.acciones (organizacion_id, servicio_id, titulo, tipo_accion, origen, descripcion, responsable_id, fecha_plan)
+values (current_setting('dev.austral')::uuid, current_setting('dev.clinica')::uuid,
+        'Base de conocimiento desactualizada', 'mejora', 'otro',
+        'Varias soluciones de la base mencionan un sistema que ya no se usa', '10000000-0000-0000-0000-000000000008',
+        current_date + 30);
+
+select pg_temp.como('10000000-0000-0000-0000-000000000008');  -- TL: análisis y plan de la acción del reclamo
+select app.accion_transicion(current_setting('dev.acc_altas')::uuid, 'iniciar_analisis');
+update public.acciones
+   set metodo_analisis = 'cinco_porques',
+       analisis = '{"porques": ["Los pedidos esperan en una cola general", "Nadie es dueño de la cola de altas", "El circuito no se definió al arrancar"]}',
+       causa_raiz = 'La cola de altas no tiene responsable ni plazo definido',
+       fecha_plan = current_date + 10, metodo_verificacion = 'Revisar que el 95 % de las altas del mes se resuelva en el día',
+       fecha_verificacion = current_date + 40
+ where id = current_setting('dev.acc_altas')::uuid;
+insert into public.tareas (organizacion_id, servicio_id, accion_id, titulo, responsable_id, fecha_limite) values
+  (current_setting('dev.austral')::uuid, current_setting('dev.clinica')::uuid, current_setting('dev.acc_altas')::uuid,
+   'Asignar un responsable por turno para la cola de altas', '10000000-0000-0000-0000-000000000008', current_date - 1),
+  (current_setting('dev.austral')::uuid, current_setting('dev.clinica')::uuid, current_setting('dev.acc_altas')::uuid,
+   'Documentar el circuito de altas en la base de conocimiento', '10000000-0000-0000-0000-000000000005', current_date - 2),
+  (current_setting('dev.austral')::uuid, current_setting('dev.clinica')::uuid, current_setting('dev.acc_altas')::uuid,
+   'Avisar a admisión el nuevo plazo de altas', '10000000-0000-0000-0000-000000000005', current_date + 4);
+select app.accion_transicion(current_setting('dev.acc_altas')::uuid, 'pasar_a_ejecucion');
+select app.tarea_accion_actualizar(id, 'hecha') from public.tareas where titulo like 'Asignar un responsable%';
+select app.tarea_accion_actualizar(id, null, 30, 'Primer borrador') from public.tareas where titulo like 'Documentar el circuito%';
+
+-- Correo en local: el cron llama a la función enviar-avisos (con `supabase functions serve`).
+-- Sin RESEND_API_KEY los correos quedan «simulados». El secreto coincide con
+-- supabase/functions/.env.example; en la demo se cargan otros valores desde el panel.
+select vault.create_secret('http://kong:8000/functions/v1', 'aldia_url_funciones');
+select vault.create_secret('secreto-local-de-prueba', 'aldia_secreto_avisos');
+
+-- La revisión diaria y la de vencimientos corren una vez para que los avisos ya estén.
 select set_config('request.jwt.claims', '', true);
-select app.revision_diaria();
+select app.vencimientos();
 
 -- Boreal: un servicio, para comprobar a mano que no se cruza con Austral.
 select set_config('request.jwt.claims', '{"sub":"20000000-0000-0000-0000-000000000001","role":"authenticated"}', true);

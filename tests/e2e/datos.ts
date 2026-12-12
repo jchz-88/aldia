@@ -12,6 +12,7 @@ export const CUENTAS = {
   agente: 'agente@austral.test',
   pmClinica: 'pm.clinica@austral.test',
   tl: 'tl@austral.test',
+  calidad: 'calidad@austral.test',
   adminBoreal: 'admin@boreal.test',
 } as const
 
@@ -26,7 +27,8 @@ export async function ingresar(page: Page, correo: string, contrasena = CONTRASE
   await page.getByLabel('Correo').fill(correo)
   await page.getByLabel('Contraseña').fill(contrasena)
   await page.getByRole('button', { name: 'Ingresar' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: /^¡Hola/ })).toBeVisible()
+  // Cada perfil entra a su pantalla de inicio (D-025): Inicio o Mis pendientes.
+  await expect(page.getByRole('heading', { level: 1, name: /^(¡Hola|Mis pendientes)/ })).toBeVisible()
 }
 
 /** Correo único por corrida, para que las pruebas que crean cuentas se puedan repetir. */

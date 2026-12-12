@@ -1,4 +1,4 @@
-import { Building2, FileSignature, Hammer, Home, LayoutGrid, LogOut, Settings, UserRoundCheck, Users } from 'lucide-react'
+import { Building2, CalendarDays, FileSignature, Hammer, Home, LayoutGrid, ListChecks, ListTodo, LogOut, Network, Settings, TriangleAlert, UserRoundCheck, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, NavLink, Outlet } from 'react-router'
 import { Campanita } from '@/components/aldia/Campanita'
@@ -15,7 +15,7 @@ import { t } from '@/i18n'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
-/** `movil`: va al menú inferior del celular (hasta cinco); el resto, al menú de la persona. */
+/** `movil`: candidata al menú inferior del celular (las cinco primeras visibles); el resto, al menú de la persona. */
 type ItemNav = { a: string; texto: string; corto?: string; icono: typeof Home; visible: boolean; movil?: boolean }
 
 /** Esqueleto con sesión: barra lateral (menú inferior en celular), selector de servicio y campanita. */
@@ -29,9 +29,15 @@ export function Layout() {
 
   const loMio: ItemNav[] = [
     { a: '/', texto: t('nav.inicio'), icono: Home, visible: true, movil: true },
+    { a: '/mis-pendientes', texto: t('nav.pendientes'), corto: t('nav.pendientes_corto'), icono: ListTodo, visible: !!o.org, movil: true },
+    { a: '/calendario', texto: t('nav.calendario'), icono: CalendarDays, visible: !!o.org },
   ]
   const actual = o.servicioActual?.id
   const gestion: ItemNav[] = [
+    { a: `/s/${actual}/eventos`, texto: t('nav.eventos'), icono: TriangleAlert, movil: true,
+      visible: !!actual && o.puede('acciones', 'V', actual) },
+    { a: `/s/${actual}/acciones`, texto: t('nav.acciones'), icono: ListChecks, movil: true,
+      visible: !!actual && o.puede('acciones', 'V', actual) },
     { a: '/servicios', texto: t('nav.servicios'), icono: LayoutGrid, visible: !!o.org, movil: true },
     { a: `/s/${actual}/definicion`, texto: t('nav.definicion'), icono: FileSignature, movil: true,
       visible: !!actual && o.puede('nivel1', 'V', actual) },
@@ -41,9 +47,10 @@ export function Layout() {
       visible: !!actual && o.puede('nivel3', 'V', actual) },
     { a: '/org/usuarios', texto: t('nav.usuarios'), icono: Users, visible: o.puede('organizacion', 'V') },
     { a: '/org/configuracion', texto: t('nav.configuracion'), icono: Settings, visible: o.puede('organizacion', 'V') },
+    { a: '/org/sgc', texto: t('nav.sgc'), icono: Network, visible: o.puede('organizacion', 'V') },
   ]
-  const movil = [...loMio, ...gestion].filter((i) => i.visible && i.movil)
-  const extra = gestion.filter((i) => i.visible && !i.movil)
+  const movil = [...loMio, ...gestion].filter((i) => i.visible && i.movil).slice(0, 5)
+  const extra = [...loMio, ...gestion].filter((i) => i.visible && !movil.includes(i))
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[16rem_minmax(0,1fr)]">

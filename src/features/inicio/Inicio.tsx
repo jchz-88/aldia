@@ -1,18 +1,33 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router'
+import { useEffect } from 'react'
+import { Link, Navigate } from 'react-router'
+import { claseMarca, TextoMarca } from '@/components/aldia/Bandeja'
 import { ChipEstado } from '@/components/aldia/ChipEstado'
 import { EstadoVacio } from '@/components/aldia/EstadoVacio'
 import { Hero } from '@/components/aldia/Hero'
 import { useOrganizacion } from '@/app/organizacion'
 import { useSesion } from '@/app/sesion'
+import { useMisPendientes, usePantallaInicio } from '@/features/acciones/hooks'
+import { marcaVencimiento, porFecha } from '@/features/acciones/reglas'
 import { Plataforma } from '@/features/plataforma/Plataforma'
+import { formatoFecha, hoyIso } from '@/lib/fechas'
+import { cn } from '@/lib/utils'
 import { t } from '@/i18n'
 import { supabase } from '@/lib/supabase'
+
+const CLAVE_INICIO = 'aldia.inicio_resuelto'
 
 export function Inicio() {
   const o = useOrganizacion()
   const { sesion } = useSesion()
   const uid = sesion?.user.id
+  // Pantalla de inicio por perfil (D-025): solo la primera vez que se entra en la sesión.
+  const resuelto = sessionStorage.getItem(CLAVE_INICIO) === uid
+  const inicio = usePantallaInicio(!!uid && !!o.org && !resuelto)
+  const pendientes = useMisPendientes()
+  useEffect(() => {
+    if (uid && inicio.data) sessionStorage.setItem(CLAVE_INICIO, uid)
+  }, [uid, inicio.data])
 
   const sinLeer = useQuery({
     queryKey: ['comunicacion', 'sin_leer', uid],
@@ -25,6 +40,9 @@ export function Inicio() {
   })
 
   if (!o.org) return o.esOperador ? <Plataforma /> : null
+  if (!resuelto && inicio.data && inicio.data !== '/') return <Navigate to={inicio.data} replace />
+  const hoy = hoyIso()
+  const proximos = [...(pendientes.data ?? [])].sort(porFecha).slice(0, 5)
 
   const nombre = o.usuario?.nombre?.split(' ')[0]
   const enOperacion = o.servicios.filter((s) => s.estado === 'en_operacion').length
@@ -62,8 +80,32 @@ export function Inicio() {
 
         <div className="space-y-8">
           <section>
-            <h2 className="mb-3 text-lg font-bold">{t('inicio.mis_pendientes')}</h2>
-            <EstadoVacio texto={t('inicio.pendientes_vacio')} detalle={t('inicio.pendientes_nota')} />
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-lg font-bold">{t('inicio.mis_pendientes')}</h2>
+              {(pendientes.data?.length ?? 0) > 0 && (
+                <Link to="/mis-pendientes" className="text-sm font-semibold text-petroleo-700 hover:underline">
+                  {t('inicio.ver_todos', { n: pendientes.data!.length })}
+                </Link>
+              )}
+            </div>
+            {proximos.length === 0 ? <EstadoVacio texto={t('inicio.pendientes_vacio')} /> : (
+              <ul className="space-y-2">
+                {proximos.map((p) => {
+                  const marca = marcaVencimiento(p.fecha, hoy)
+                  return (
+                    <li key={`${p.tipo}-${p.ref_id}`}>
+                      <Link to={p.destino} className={cn('block rounded-xl bg-card px-4 py-3 shadow-sm hover:shadow-md', claseMarca(marca))}>
+                        <TextoMarca marca={marca} />
+                        <p className="text-[13px] text-muted-foreground">{t(`pendientes.verbos.${p.verbo}`)}{p.codigo && ` · ${p.codigo}`}</p>
+                        <p className="font-semibold">{p.titulo}</p>
+                        {p.fecha && <p className={cn('text-[13px]', marca === 'vencido' ? 'font-semibold text-error' : 'text-muted-foreground')}>
+                          {t(marca === 'vencido' ? 'mapa.vencio' : 'mapa.vence', { fecha: formatoFecha(p.fecha) })}</p>}
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
           </section>
           <section>
             <h2 className="mb-3 text-lg font-bold">{t('inicio.mis_perfiles')}</h2>
