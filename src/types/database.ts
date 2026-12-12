@@ -11,8 +11,14 @@ export type Database = {
             [_ in never]: never
           }
           Functions: {
-            "aceptar_invitacion":
+            "accion_transicion":
+{ Args: { "accion": string,"datos"?: Json,"paso": string }; Returns: string
+                           },
+"aceptar_invitacion":
 { Args: { "token": string }; Returns: string
+                           },
+"adjunto_permitido":
+{ Args: { "entidad": string,"modulo": string,"org": string,"ref": string,"servicio": string,"verbo": string }; Returns: boolean
                            },
 "aprobadores":
 { Args: { "modulo": string,"org": string,"servicio": string }; Returns: string[]
@@ -20,8 +26,14 @@ export type Database = {
 "asignar":
 { Args: { "desde"?: string,"equipo"?: string,"hasta"?: string,"org": string,"perfil": string,"servicio"?: string,"usuario": string }; Returns: string
                            },
+"avisar_accion":
+{ Args: { "accion": string,"comentario": string,"destinatario": string,"tipo": string }; Returns: undefined
+                           },
 "capa_perfil":
 { Args: { "perfil": string }; Returns: number
+                           },
+"checklist_accion":
+{ Args: { "accion": string }; Returns: Json
                            },
 "checklist_n2":
 { Args: { "servicio": string }; Returns: Json
@@ -35,8 +47,14 @@ export type Database = {
 "completar_plantilla":
 { Args: { "datos": Json,"texto": string }; Returns: string
                            },
+"con_perfil":
+{ Args: { "org": string,"perfil": string,"servicio": string }; Returns: string[]
+                           },
 "crear_organizacion":
 { Args: { "admin_id"?: string,"cuit"?: string,"nombre": string }; Returns: string
+                           },
+"despachar_correos":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "documento_es_adenda":
 { Args: { "documento": string }; Returns: boolean
@@ -67,6 +85,9 @@ export type Database = {
 "estado_certificacion":
 { Args: { "org": string,"vence": string }; Returns: string
                            },
+"evento_transicion":
+{ Args: { "accion": string,"datos"?: Json,"evento": string }; Returns: string
+                           },
 "exigir_checklist":
 { Args: { "lista": Json,"titulo": string }; Returns: undefined
                            },
@@ -76,6 +97,9 @@ export type Database = {
 "gestiona_persona":
 { Args: { "org": string,"usuario": string }; Returns: boolean
                            },
+"gestores_acciones":
+{ Args: { "org": string,"servicio": string }; Returns: string[]
+                           },
 "hash_token":
 { Args: { "token": string }; Returns: string
                            },
@@ -83,6 +107,12 @@ export type Database = {
 { Args: { "correo": string,"desde"?: string,"equipo"?: string,"hasta"?: string,"org": string,"perfil": string,"servicio"?: string }; Returns: {
               "invitacion_id": string,"token": string
             }[]
+                           },
+"lleva_accion":
+{ Args: { "org": string,"responsable": string,"servicio": string }; Returns: boolean
+                           },
+"marcar_correo":
+{ Args: { "destino": string,"detalle"?: string,"estado": string,"notificacion": string }; Returns: undefined
                            },
 "marcar_notificaciones_leidas":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -95,8 +125,16 @@ export type Database = {
         isOneToOne: false
         isSetofReturn: true
       } },
+"mis_pendientes":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "codigo": string,"destino": string,"fecha": string,"ref_id": string,"servicio": string,"servicio_id": string,"tipo": string,"titulo": string,"verbo": string
+            }[]
+                           },
 "modulos":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
+"motivo_acciones_bloqueado":
+{ Args: { "servicio": string }; Returns: string
                            },
 "motivo_nivel2_bloqueado":
 { Args: { "servicio": string }; Returns: string
@@ -104,16 +142,25 @@ export type Database = {
 "motivo_nivel3_bloqueado":
 { Args: { "servicio": string }; Returns: string
                            },
+"nombre_estado_accion":
+{ Args: { "estado": string }; Returns: string
+                           },
 "nombre_estado_servicio":
 { Args: { "estado": string }; Returns: string
                            },
 "nombre_perfil":
 { Args: { "perfil": string }; Returns: string
                            },
+"nombre_usuario":
+{ Args: { "usuario": string }; Returns: string
+                           },
 "notificar":
 { Args: { "datos"?: Json,"destino"?: string,"org": string,"ref_id"?: string,"tipo": string,"usuario": string }; Returns: string
                            },
 "nuevo_token":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"pantalla_inicio":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "parametro_num":
@@ -128,6 +175,11 @@ export type Database = {
 "perfiles_lo_propio":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
+"personas_servicio":
+{ Args: { "servicio": string }; Returns: {
+              "id": string,"nombre": string
+            }[]
+                           },
 "pms_servicio":
 { Args: { "org": string,"servicio": string }; Returns: string[]
                            },
@@ -140,16 +192,28 @@ export type Database = {
 "puede_en_algun_servicio":
 { Args: { "modulo": string,"org": string,"verbo": string }; Returns: boolean
                            },
+"puede_verificar":
+{ Args: { "accion": string,"usuario"?: string }; Returns: boolean
+                           },
 "regenerar_invitacion":
 { Args: { "invitacion": string }; Returns: string
                            },
 "registrar_historial":
 { Args: { "accion": string,"detalle"?: Json,"entidad": string,"estado_anterior"?: string,"estado_nuevo"?: string,"modulo": string,"org": string,"ref_id": string,"servicio": string }; Returns: undefined
                            },
+"registrar_pdf_accion":
+{ Args: { "accion": string,"generado_por": string,"hash": string,"nombre": string,"ruta": string,"tamano": number }; Returns: string
+                           },
+"resolver_enlace":
+{ Args: { "entidad": string,"id": string }; Returns: string
+                           },
 "revisar_certificaciones":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "revisar_dotacion":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"revisar_vencimientos_acciones":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "revision_diaria":
@@ -170,14 +234,37 @@ export type Database = {
 "siguiente_codigo":
 { Args: { "org": string,"prefijo": string }; Returns: string
                            },
+"tarea_accion_actualizar":
+{ Args: { "avance_nuevo"?: number,"comentario"?: string,"estado_nuevo"?: string,"tarea": string }; Returns: undefined
+                           },
 "tarea_transicion":
 { Args: { "comentario"?: string,"estado_nuevo": string,"tarea": string }; Returns: undefined
+                           },
+"tengo_tarea_en":
+{ Args: { "accion": string }; Returns: boolean
+                           },
+"tomar_correos":
+{ Args: { "limite"?: number }; Returns: {
+              "asunto": string,"correo": string,"correo_prueba": string,"destino": string,"id": string,"nombre": string,"organizacion_id": string,"texto": string
+            }[]
+                           },
+"ve_accion":
+{ Args: { "accion": string,"org": string,"responsable": string,"servicio": string }; Returns: boolean
+                           },
+"ve_acciones":
+{ Args: { "org": string,"servicio": string }; Returns: boolean
+                           },
+"ve_historial":
+{ Args: { "entidad": string,"modulo": string,"org": string,"ref": string,"servicio": string }; Returns: boolean
                            },
 "ve_nivel3":
 { Args: { "equipo": string,"org": string,"servicio": string }; Returns: boolean
                            },
 "ve_persona":
 { Args: { "org": string,"usuario": string }; Returns: boolean
+                           },
+"vencimientos":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "ver_invitacion":
 { Args: { "token": string }; Returns: {
@@ -217,7 +304,51 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "adjuntos": {
+            "acciones": {
+                  Row: {
+                    "activo": boolean,"actualizado_en": string,"analisis": NonNullable<Json>,"causa_raiz": string | null,"cerrada_en": string | null,"codigo": string,"contencion": string | null,"creado_en": string,"creado_por": string | null,"descripcion": string,"eficaz": boolean | null,"estado": string,"fecha_plan": string | null,"fecha_verificacion": string | null,"id": string,"metodo_analisis": string | null,"metodo_verificacion": string | null,"motivo_cancelacion": string | null,"organizacion_id": string,"origen": string,"origen_id": string | null,"pdf_adjunto_id": string | null,"responsable_id": string | null,"ronda": number,"servicio_id": string,"tipo_accion": string,"titulo": string,"verificado_en": string | null,"verificador_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"actualizado_en"?: string,"analisis"?: NonNullable<Json>,"causa_raiz"?: string | null,"cerrada_en"?: string | null,"codigo"?: string,"contencion"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"descripcion": string,"eficaz"?: boolean | null,"estado"?: string,"fecha_plan"?: string | null,"fecha_verificacion"?: string | null,"id"?: string,"metodo_analisis"?: string | null,"metodo_verificacion"?: string | null,"motivo_cancelacion"?: string | null,"organizacion_id": string,"origen"?: string,"origen_id"?: string | null,"pdf_adjunto_id"?: string | null,"responsable_id"?: string | null,"ronda"?: number,"servicio_id": string,"tipo_accion"?: string,"titulo": string,"verificado_en"?: string | null,"verificador_id"?: string | null
+                  }
+                  Update: {
+                    "activo"?: boolean,"actualizado_en"?: string,"analisis"?: NonNullable<Json>,"causa_raiz"?: string | null,"cerrada_en"?: string | null,"codigo"?: string,"contencion"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"descripcion"?: string,"eficaz"?: boolean | null,"estado"?: string,"fecha_plan"?: string | null,"fecha_verificacion"?: string | null,"id"?: string,"metodo_analisis"?: string | null,"metodo_verificacion"?: string | null,"motivo_cancelacion"?: string | null,"organizacion_id"?: string,"origen"?: string,"origen_id"?: string | null,"pdf_adjunto_id"?: string | null,"responsable_id"?: string | null,"ronda"?: number,"servicio_id"?: string,"tipo_accion"?: string,"titulo"?: string,"verificado_en"?: string | null,"verificador_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "acciones_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "acciones_pdf_adjunto_id_fkey"
+      columns: ["pdf_adjunto_id"]
+isOneToOne: false
+      referencedRelation: "adjuntos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "acciones_responsable_id_fkey"
+      columns: ["responsable_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "acciones_servicio_id_organizacion_id_fkey"
+      columns: ["servicio_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "servicios"
+      referencedColumns: ["id","organizacion_id"]
+    },{
+      foreignKeyName: "acciones_verificador_id_fkey"
+      columns: ["verificador_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"adjuntos": {
                   Row: {
                     "activo": boolean,"creado_en": string,"entidad": string,"id": string,"modulo": string,"nombre": string,"organizacion_id": string,"ref_id": string,"ruta_storage": string,"servicio_id": string | null,"subido_por": string | null,"tamano": number | null,"tipo_mime": string | null
                   }
@@ -603,6 +734,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"eventos": {
+                  Row: {
+                    "accion_id": string | null,"activo": boolean,"actualizado_en": string,"clasificacion": string | null,"clasificado_en": string | null,"clasificado_por": string | null,"codigo": string,"contencion": string | null,"creado_en": string,"creado_por": string | null,"descripcion": string,"estado": string,"fecha_ocurrencia": string,"gravedad": string | null,"id": string,"motivo_cierre": string | null,"organizacion_id": string,"reportado_por": string | null,"requiere_accion": boolean | null,"servicio_id": string,"ticket": string | null,"tipo_evento": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accion_id"?: string | null,"activo"?: boolean,"actualizado_en"?: string,"clasificacion"?: string | null,"clasificado_en"?: string | null,"clasificado_por"?: string | null,"codigo"?: string,"contencion"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"descripcion": string,"estado"?: string,"fecha_ocurrencia"?: string,"gravedad"?: string | null,"id"?: string,"motivo_cierre"?: string | null,"organizacion_id": string,"reportado_por"?: string | null,"requiere_accion"?: boolean | null,"servicio_id": string,"ticket"?: string | null,"tipo_evento": string
+                  }
+                  Update: {
+                    "accion_id"?: string | null,"activo"?: boolean,"actualizado_en"?: string,"clasificacion"?: string | null,"clasificado_en"?: string | null,"clasificado_por"?: string | null,"codigo"?: string,"contencion"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"descripcion"?: string,"estado"?: string,"fecha_ocurrencia"?: string,"gravedad"?: string | null,"id"?: string,"motivo_cierre"?: string | null,"organizacion_id"?: string,"reportado_por"?: string | null,"requiere_accion"?: boolean | null,"servicio_id"?: string,"ticket"?: string | null,"tipo_evento"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "eventos_accion_id_organizacion_id_fkey"
+      columns: ["accion_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "acciones"
+      referencedColumns: ["id","organizacion_id"]
+    },{
+      foreignKeyName: "eventos_accion_id_organizacion_id_fkey"
+      columns: ["accion_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "v_acciones"
+      referencedColumns: ["id","organizacion_id"]
+    },{
+      foreignKeyName: "eventos_clasificado_por_fkey"
+      columns: ["clasificado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "eventos_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "eventos_reportado_por_fkey"
+      columns: ["reportado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "eventos_servicio_id_organizacion_id_fkey"
+      columns: ["servicio_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "servicios"
+      referencedColumns: ["id","organizacion_id"]
+    }
+                  ]
                 },"evidencias_requisito": {
                   Row: {
                     "activo": boolean,"actualizado_en": string,"creado_en": string,"creado_por": string | null,"entidad": string,"id": string,"organizacion_id": string,"ref_id": string,"requisito_id": string,"servicio_id": string | null
@@ -873,14 +1054,14 @@ isOneToOne: false
                   ]
                 },"notificaciones": {
                   Row: {
-                    "asunto": string,"canales": (string)[],"creado_en": string,"destino": string | null,"enviado_correo": boolean,"id": string,"leida": boolean,"leida_en": string | null,"organizacion_id": string,"ref_id": string | null,"texto": string,"tipo": string,"usuario_id": string
+                    "asunto": string,"canales": (string)[],"correo_destino": string | null,"correo_detalle": string | null,"correo_en": string | null,"correo_estado": string | null,"correo_intentos": number,"creado_en": string,"destino": string | null,"enviado_correo": boolean,"id": string,"leida": boolean,"leida_en": string | null,"organizacion_id": string,"ref_id": string | null,"texto": string,"tipo": string,"usuario_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "asunto": string,"canales"?: (string)[],"creado_en"?: string,"destino"?: string | null,"enviado_correo"?: boolean,"id"?: string,"leida"?: boolean,"leida_en"?: string | null,"organizacion_id": string,"ref_id"?: string | null,"texto": string,"tipo": string,"usuario_id": string
+                    "asunto": string,"canales"?: (string)[],"correo_destino"?: string | null,"correo_detalle"?: string | null,"correo_en"?: string | null,"correo_estado"?: string | null,"correo_intentos"?: number,"creado_en"?: string,"destino"?: string | null,"enviado_correo"?: boolean,"id"?: string,"leida"?: boolean,"leida_en"?: string | null,"organizacion_id": string,"ref_id"?: string | null,"texto": string,"tipo": string,"usuario_id": string
                   }
                   Update: {
-                    "asunto"?: string,"canales"?: (string)[],"creado_en"?: string,"destino"?: string | null,"enviado_correo"?: boolean,"id"?: string,"leida"?: boolean,"leida_en"?: string | null,"organizacion_id"?: string,"ref_id"?: string | null,"texto"?: string,"tipo"?: string,"usuario_id"?: string
+                    "asunto"?: string,"canales"?: (string)[],"correo_destino"?: string | null,"correo_detalle"?: string | null,"correo_en"?: string | null,"correo_estado"?: string | null,"correo_intentos"?: number,"creado_en"?: string,"destino"?: string | null,"enviado_correo"?: boolean,"id"?: string,"leida"?: boolean,"leida_en"?: string | null,"organizacion_id"?: string,"ref_id"?: string | null,"texto"?: string,"tipo"?: string,"usuario_id"?: string
                   }
                   Relationships: [
                     {
@@ -1285,6 +1466,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"tareas": {
+                  Row: {
+                    "accion_id": string,"activo": boolean,"actualizado_en": string,"avance": number,"creado_en": string,"creado_por": string | null,"descripcion": string | null,"estado": string,"fecha_hecha": string | null,"fecha_limite": string | null,"id": string,"organizacion_id": string,"responsable_id": string | null,"ronda": number,"servicio_id": string,"titulo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accion_id": string,"activo"?: boolean,"actualizado_en"?: string,"avance"?: number,"creado_en"?: string,"creado_por"?: string | null,"descripcion"?: string | null,"estado"?: string,"fecha_hecha"?: string | null,"fecha_limite"?: string | null,"id"?: string,"organizacion_id": string,"responsable_id"?: string | null,"ronda"?: number,"servicio_id": string,"titulo": string
+                  }
+                  Update: {
+                    "accion_id"?: string,"activo"?: boolean,"actualizado_en"?: string,"avance"?: number,"creado_en"?: string,"creado_por"?: string | null,"descripcion"?: string | null,"estado"?: string,"fecha_hecha"?: string | null,"fecha_limite"?: string | null,"id"?: string,"organizacion_id"?: string,"responsable_id"?: string | null,"ronda"?: number,"servicio_id"?: string,"titulo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tareas_accion_id_organizacion_id_fkey"
+      columns: ["accion_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "acciones"
+      referencedColumns: ["id","organizacion_id"]
+    },{
+      foreignKeyName: "tareas_accion_id_organizacion_id_fkey"
+      columns: ["accion_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "v_acciones"
+      referencedColumns: ["id","organizacion_id"]
+    },{
+      foreignKeyName: "tareas_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tareas_responsable_id_fkey"
+      columns: ["responsable_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tareas_servicio_id_organizacion_id_fkey"
+      columns: ["servicio_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "servicios"
+      referencedColumns: ["id","organizacion_id"]
+    }
+                  ]
                 },"turnos": {
                   Row: {
                     "activo": boolean,"actualizado_en": string,"creado_en": string,"creado_por": string | null,"dias": (number)[],"hora_desde": string,"hora_hasta": string,"id": string,"nombre": string,"organizacion_id": string,"servicio_id": string
@@ -1328,7 +1553,45 @@ isOneToOne: false
                 }
           }
           Views: {
-            "v_certificaciones": {
+            "v_acciones": {
+                  Row: {
+                    "activo": boolean,"actualizado_en": string,"analisis": NonNullable<Json>,"avance": number | null,"causa_raiz": string | null,"cerrada_en": string | null,"codigo": string,"contencion": string | null,"creado_en": string,"creado_por": string | null,"descripcion": string,"eficaz": boolean | null,"estado": string,"fecha_plan": string | null,"fecha_verificacion": string | null,"id": string,"metodo_analisis": string | null,"metodo_verificacion": string | null,"motivo_cancelacion": string | null,"organizacion_id": string,"origen": string,"origen_id": string | null,"pdf_adjunto_id": string | null,"proximo_vencimiento": string | null,"responsable_id": string | null,"responsable_nombre": string | null,"ronda": number,"servicio_id": string,"tareas_hechas": number | null,"tareas_total": number | null,"tipo_accion": string,"titulo": string,"vencida": boolean | null,"verificado_en": string | null,"verificador_id": string | null,"verificador_nombre": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "acciones_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "acciones_pdf_adjunto_id_fkey"
+      columns: ["pdf_adjunto_id"]
+isOneToOne: false
+      referencedRelation: "adjuntos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "acciones_responsable_id_fkey"
+      columns: ["responsable_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "acciones_servicio_id_organizacion_id_fkey"
+      columns: ["servicio_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "servicios"
+      referencedColumns: ["id","organizacion_id"]
+    },{
+      foreignKeyName: "acciones_verificador_id_fkey"
+      columns: ["verificador_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"v_certificaciones": {
                   Row: {
                     "activo": boolean,"actualizado_en": string,"creado_en": string,"creado_por": string | null,"emisor": string | null,"estado": string | null,"fecha": string | null,"id": string,"nombre": string,"organizacion_id": string,"usuario_id": string,"vence": string | null
                   }
@@ -1367,6 +1630,50 @@ isOneToOne: false
                   ComputedFields: never
                   Relationships: [
                     
+                  ]
+                },"v_tareas": {
+                  Row: {
+                    "accion_id": string,"activo": boolean,"actualizado_en": string,"avance": number,"creado_en": string,"creado_por": string | null,"descripcion": string | null,"estado": string,"fecha_hecha": string | null,"fecha_limite": string | null,"id": string,"organizacion_id": string,"responsable_id": string | null,"responsable_nombre": string | null,"ronda": number,"servicio_id": string,"titulo": string,"vencida": boolean | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "accion_id"?: string | null,"activo"?: boolean | null,"actualizado_en"?: string | null,"avance"?: number | null,"creado_en"?: string | null,"creado_por"?: string | null,"descripcion"?: string | null,"estado"?: string | null,"fecha_hecha"?: string | null,"fecha_limite"?: string | null,"id"?: string | null,"organizacion_id"?: string | null,"responsable_id"?: string | null,"responsable_nombre"?: never,"ronda"?: number | null,"servicio_id"?: string | null,"titulo"?: string | null,"vencida"?: never
+                         }
+                        Update: {
+                           "accion_id"?: string | null,"activo"?: boolean | null,"actualizado_en"?: string | null,"avance"?: number | null,"creado_en"?: string | null,"creado_por"?: string | null,"descripcion"?: string | null,"estado"?: string | null,"fecha_hecha"?: string | null,"fecha_limite"?: string | null,"id"?: string | null,"organizacion_id"?: string | null,"responsable_id"?: string | null,"responsable_nombre"?: never,"ronda"?: number | null,"servicio_id"?: string | null,"titulo"?: string | null,"vencida"?: never
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "tareas_accion_id_organizacion_id_fkey"
+      columns: ["accion_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "acciones"
+      referencedColumns: ["id","organizacion_id"]
+    },{
+      foreignKeyName: "tareas_accion_id_organizacion_id_fkey"
+      columns: ["accion_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "v_acciones"
+      referencedColumns: ["id","organizacion_id"]
+    },{
+      foreignKeyName: "tareas_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tareas_responsable_id_fkey"
+      columns: ["responsable_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tareas_servicio_id_organizacion_id_fkey"
+      columns: ["servicio_id","organizacion_id"]
+isOneToOne: false
+      referencedRelation: "servicios"
+      referencedColumns: ["id","organizacion_id"]
+    }
                   ]
                 }
           }

@@ -21,6 +21,19 @@ const tonoPorEstado: Record<string, Tono> = {
   en_operacion: 'ok',
   suspendido: 'error',
   finalizado: 'neutro',
+  // Acción (motor único)
+  abierta: 'info',
+  en_analisis: 'revision',
+  en_ejecucion: 'advertencia',
+  en_verificacion: 'revision',
+  cerrada: 'ok',
+  cancelada: 'neutro',
+  // Evento
+  registrado: 'info',
+  clasificado: 'revision',
+  con_accion: 'advertencia',
+  cerrado_sin_accion: 'ok',
+  descartado: 'neutro',
   // Tarea del plan de transición
   en_curso: 'advertencia',
   hecha: 'ok',

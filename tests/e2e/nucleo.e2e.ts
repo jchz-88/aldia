@@ -94,7 +94,9 @@ test.describe('Invitación de punta a punta', () => {
     await invitada.getByRole('button', { name: 'Crear mi cuenta' }).click()
     await invitada.getByRole('button', { name: 'Aceptar la invitación' }).click()
 
-    await expect(invitada.getByRole('heading', { name: '¡Hola, Tomás!' })).toBeVisible()
+    // Un team leader entra a Mis pendientes, su pantalla de inicio (D-025).
+    await expect(invitada.getByRole('heading', { level: 1, name: 'Mis pendientes' })).toBeVisible()
+    await invitada.getByRole('navigation', { name: 'Menú' }).first().getByRole('link', { name: 'Servicios' }).click()
     await expect(invitada.getByText(SERVICIOS.logistica).first()).toBeVisible()
     await expect(invitada.getByText(SERVICIOS.clinica)).toHaveCount(0)
     await expect(invitada.getByRole('button', { name: /Abrir avisos \(1 sin leer\)/ })).toBeVisible()

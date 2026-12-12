@@ -89,7 +89,13 @@
     "definicion": "Definición",
     "construccion": "Construcción",
     "equipo": "Equipo",
-    "construccion_corto": "Construir"
+    "construccion_corto": "Construir",
+    "pendientes": "Mis pendientes",
+    "pendientes_corto": "Pendientes",
+    "calendario": "Calendario",
+    "eventos": "Eventos",
+    "acciones": "Acciones",
+    "sgc": "Estructura del SGC"
   },
   "campanita": {
     "titulo": "Avisos",
@@ -168,7 +174,7 @@
     "mis_perfiles": "Mis perfiles",
     "mis_pendientes": "Mis pendientes",
     "pendientes_vacio": "Todo al día por acá 🎉",
-    "pendientes_nota": "Las tareas, acciones y vencimientos llegan con el motor de acciones."
+    "ver_todos": "Ver los {{n}}"
   },
   "plataforma": {
     "titulo": "Operación de AlDía",
@@ -268,7 +274,11 @@
     "antes": "Antes",
     "despues": "Después",
     "quien": "Quién",
-    "cuando": "Cuándo"
+    "cuando": "Cuándo",
+    "titulo_sgc": "Estructura del SGC",
+    "subtitulo_sgc": "Catálogos, reglas, plazos y feriados del sistema de gestión de {{organizacion}}",
+    "parametros_tecnicos": "Parámetros técnicos",
+    "reglas": "Reglas y plazos"
   },
   "nivel1": {
     "no_encontrado": "No encontramos este servicio o no lo tenés asignado.",
@@ -791,5 +801,425 @@
     "por": "por {{persona}} el {{fecha}}",
     "proximamente": "Cursos, auditorías y acuerdos",
     "proximamente_detalle": "Se suman en las próximas etapas."
+  },
+  "mapa": {
+    "titulo": "Circuito",
+    "estas_aca": "estás acá",
+    "que_sigue": "Qué sigue",
+    "actua": "Actúa: {{quien}}",
+    "vence": "Vence el {{fecha}}",
+    "vencio": "Venció el {{fecha}}"
+  },
+  "bandeja": {
+    "copiar_excel": "Copiar a Excel",
+    "copiado": "Copiado: pegalo en Excel",
+    "marca_vencido": "Vencido",
+    "marca_pronto": "Vence pronto",
+    "marca_en_curso": "En curso"
+  },
+  "estados_accion": {
+    "abierta": "Abierta",
+    "en_analisis": "En análisis",
+    "en_ejecucion": "En ejecución",
+    "en_verificacion": "En verificación",
+    "cerrada": "Cerrada",
+    "cancelada": "Cancelada"
+  },
+  "estados_evento": {
+    "registrado": "Registrado",
+    "clasificado": "Clasificado",
+    "con_accion": "Con acción",
+    "cerrado_sin_accion": "Cerrado sin acción",
+    "descartado": "Descartado"
+  },
+  "estados_tarea": {
+    "pendiente": "Pendiente",
+    "en_curso": "En curso",
+    "hecha": "Hecha"
+  },
+  "gravedad": {
+    "baja": "Baja",
+    "media": "Media",
+    "alta": "Alta",
+    "critica": "Crítica",
+    "null": "—"
+  },
+  "tipos_accion": {
+    "correctiva": "Correctiva",
+    "preventiva": "Preventiva",
+    "mejora": "Mejora"
+  },
+  "origenes": {
+    "evento": "Evento",
+    "auditoria_interaccion": "Auditoría de interacción",
+    "medicion": "Medición",
+    "devolucion": "Devolución",
+    "queja": "Queja",
+    "documento": "Documento",
+    "auditoria": "Auditoría",
+    "migracion": "Migración",
+    "otro": "Otro"
+  },
+  "metodos_analisis": {
+    "cinco_porques": "5 porqués",
+    "ishikawa": "Ishikawa (6M)",
+    "libre": "Libre"
+  },
+  "ishikawa": {
+    "metodo": "Método",
+    "mano_obra": "Mano de obra",
+    "maquina": "Máquina y herramientas",
+    "material": "Materiales e información",
+    "medicion": "Medición",
+    "medio_ambiente": "Medio ambiente"
+  },
+  "historial": {
+    "titulo": "Historial",
+    "ayuda": "Todo lo que pasó, en orden. No se modifica ni se borra.",
+    "vacio": "Todavía no hay movimientos.",
+    "sistema": "AlDía",
+    "campos": "cambió: {{campos}}",
+    "acciones": {
+      "alta": "Alta",
+      "edicion": "Edición",
+      "baja": "Baja",
+      "reactivacion": "Reactivación",
+      "transicion": "Cambio de estado",
+      "avance": "Avance",
+      "iniciar_analisis": "Empezó el análisis",
+      "pasar_a_ejecucion": "Pasó a ejecución",
+      "pasar_a_verificacion": "Pasó a verificación",
+      "verificar": "Verificada como eficaz",
+      "reabrir": "No eficaz: vuelve a análisis",
+      "cancelar": "Cancelada",
+      "tarea": "Avance de una tarea",
+      "tarea_alta": "Tarea nueva",
+      "tarea_edicion": "Tarea editada",
+      "pdf": "PDF de evidencia generado",
+      "clasificar": "Clasificado",
+      "crear_accion": "Se creó una acción",
+      "cerrar_sin_accion": "Cerrado sin acción",
+      "descartar": "Descartado",
+      "accion_cerrada": "Su acción se cerró",
+      "accion_cancelada": "Su acción se canceló",
+      "accion_reabierta": "Su acción volvió a análisis"
+    }
+  },
+  "pendientes": {
+    "titulo": "Mis pendientes",
+    "subtitulo": "Tenés {{n}} cosas que dependen de vos",
+    "subtitulo_uno": "Tenés 1 cosa que depende de vos",
+    "subtitulo_vacio": "Nada que dependa de vos por ahora",
+    "grupos": "Pendientes por vencimiento",
+    "vencidos": "Vencidos",
+    "semana": "Esta semana",
+    "proximos": "Próximos",
+    "vacio": "Todo al día por acá 🎉",
+    "vacio_detalle": "Cuando algo dependa de vos, aparece acá con lo que tenés que hacer.",
+    "vacio_vencidos": "No tenés nada vencido. ¡Bien ahí!",
+    "vacio_semana": "Nada vence esta semana.",
+    "vacio_proximos": "No hay nada más adelante.",
+    "sin_fecha": "Sin fecha límite",
+    "col": {
+      "que": "Qué hacer",
+      "codigo": "Código",
+      "titulo": "Título",
+      "servicio": "Servicio",
+      "fecha": "Vence"
+    },
+    "tipos": {
+      "tarea": "Tarea de una acción",
+      "accion": "Acción a tu cargo",
+      "verificacion": "Verificación de eficacia",
+      "evento": "Evento",
+      "transicion": "Plan de transición",
+      "compuerta": "Compuerta",
+      "certificacion": "Tu certificación"
+    },
+    "verbos": {
+      "hacer": "Hacer",
+      "analizar": "Analizar",
+      "seguir": "Seguir",
+      "verificar": "Verificar",
+      "clasificar": "Clasificar",
+      "resolver": "Resolver",
+      "aprobar": "Aprobar",
+      "renovar": "Renovar",
+      "leer": "Leer",
+      "revisar": "Revisar",
+      "responder": "Responder"
+    }
+  },
+  "calendario": {
+    "titulo": "Calendario",
+    "subtitulo": "Lo que vence este mes",
+    "anterior": "Mes anterior",
+    "siguiente": "Mes siguiente",
+    "todo_servicio": "Ver todo {{servicio}}",
+    "vacio": "Nada vence este mes."
+  },
+  "enlace": {
+    "no_disponible": "No podés abrir esto",
+    "no_disponible_detalle": "Puede que no exista más o que tu perfil no llegue a verlo. Si creés que es un error, hablá con quien administra AlDía.",
+    "ir_pendientes": "Ir a mis pendientes"
+  },
+  "eventos": {
+    "titulo": "Eventos",
+    "registrar": "Registrar evento",
+    "filtro": "Filtrar eventos",
+    "detalle": "Detalle del evento",
+    "vacio": "No hay eventos en esta vista.",
+    "reporto": "Reportó",
+    "clasificacion": "Clasificación",
+    "gravedad": "Gravedad",
+    "motivo": "Motivo",
+    "accion": "Acción",
+    "quien_gestion": "quien gestiona acciones en el servicio",
+    "filtros": {
+      "pendientes": "Por resolver",
+      "con_accion": "Con acción",
+      "cerrados": "Cerrados",
+      "todos": "Todos"
+    },
+    "col": {
+      "codigo": "Código",
+      "tipo": "Tipo",
+      "descripcion": "Descripción",
+      "fecha": "Ocurrió",
+      "gravedad": "Gravedad",
+      "estado": "Estado"
+    },
+    "campos": {
+      "tipo": "¿Qué pasó?",
+      "descripcion": "Contalo en pocas palabras",
+      "fecha": "Cuándo pasó",
+      "ticket": "Ticket (si hay)",
+      "contencion": "¿Qué hiciste en el momento?"
+    },
+    "nuevo": {
+      "titulo": "Registrar un evento",
+      "subtitulo": "En {{servicio}}. Te lleva menos de un minuto.",
+      "registrar": "Registrar",
+      "registrado": "Listo: {{codigo}} registrado. Lo va a clasificar quien gestiona el servicio.",
+      "descripcion_ayuda": "Qué pasó, a quién afectó y cómo te diste cuenta.",
+      "descripcion_corta": "Contá un poco más (al menos 5 letras).",
+      "contencion_ayuda": "Por ejemplo: avisé al cliente, escalé al proveedor. Si no hiciste nada, dejalo vacío."
+    },
+    "etapas": {
+      "registrado": "Registrado",
+      "clasificado": "Clasificado",
+      "resuelto": "Resuelto"
+    },
+    "sigue": {
+      "registrado": "Clasificarlo: tipo y gravedad",
+      "clasificado": "Decidir si lleva acción o se cierra con motivo",
+      "clasificado_requiere": "Crear la acción: la gravedad lo exige",
+      "con_accion": "Seguirlo desde su acción",
+      "cerrado_sin_accion": "Nada: se cerró sin acción",
+      "descartado": "Nada: se descartó"
+    },
+    "pasos": {
+      "clasificar": "Clasificar",
+      "crear_accion": "Crear acción",
+      "cerrar_sin_accion": "Cerrar sin acción",
+      "descartar": "Descartar"
+    },
+    "hecho_clasificar": "Evento clasificado.",
+    "hecho_crear_accion": "Acción creada.",
+    "hecho_cerrar_sin_accion": "Evento cerrado sin acción.",
+    "hecho_descartar": "Evento descartado.",
+    "clasificar": {
+      "titulo": "Clasificar {{codigo}}",
+      "detalle": "La gravedad decide si hace falta una acción.",
+      "requiere": "Requiere una acción",
+      "requiere_obligatoria": "Requiere una acción (la gravedad lo exige)",
+      "ayuda_baja": "Sin impacto en el cliente. Puede cerrarse sin acción.",
+      "ayuda_media": "Impacto acotado. Evaluá si conviene una acción.",
+      "ayuda_alta": "Impacto en el cliente o en un ANS: lleva acción sí o sí.",
+      "ayuda_critica": "Impacto grave o repetido: lleva acción sí o sí."
+    },
+    "crear": {
+      "titulo": "Crear la acción",
+      "detalle": "Nace de {{codigo}} con su descripción y contención. La persona responsable recibe un aviso."
+    },
+    "dialogo": {
+      "titulo_cerrar_sin_accion": "Cerrar sin acción",
+      "detalle_cerrar_sin_accion": "El evento queda registrado y no abre una acción.",
+      "comentario_obligatorio_cerrar_sin_accion": "¿Por qué no lleva acción?",
+      "confirmar_cerrar_sin_accion": "Cerrar sin acción",
+      "titulo_descartar": "Descartar el evento",
+      "detalle_descartar": "Para lo que no es un evento de calidad (un duplicado, un error de carga).",
+      "comentario_obligatorio_descartar": "¿Por qué se descarta?",
+      "confirmar_descartar": "Descartar"
+    }
+  },
+  "acciones": {
+    "titulo": "Acciones",
+    "nueva": "Nueva acción",
+    "nueva_ayuda": "Para una mejora o una queja que no nace de un evento. Las de un evento se crean desde la bandeja de eventos.",
+    "filtro": "Filtrar acciones",
+    "solo_mias": "Solo las mías",
+    "vacio": "No hay acciones en esta vista.",
+    "vencida": "Vencida",
+    "ronda": "Ronda {{n}}",
+    "tareas_de": "{{a}} de {{b}} tareas",
+    "no_encontrada": "No encontramos esta acción",
+    "no_encontrada_detalle": "Puede que no exista o que tu perfil no llegue a verla.",
+    "quien_calidad": "Calidad",
+    "cancelada_aparte": "Acción cancelada. Motivo: {{motivo}}",
+    "filtros": {
+      "abiertas": "Abiertas",
+      "verificacion": "En verificación",
+      "cerradas": "Cerradas",
+      "todas": "Todas"
+    },
+    "kpi": {
+      "abiertas": "Abiertas",
+      "vencidas": "Vencidas",
+      "verificacion": "Esperan verificación",
+      "eficaces": "Eficaces a la primera"
+    },
+    "col": {
+      "codigo": "Código",
+      "titulo": "Título",
+      "estado": "Estado",
+      "responsable": "Responsable",
+      "vence": "Vence",
+      "avance": "Plan",
+      "ronda": "Ronda"
+    },
+    "pestanas": {
+      "origen": "Origen y datos",
+      "analisis": "Análisis",
+      "plan": "Plan",
+      "verificacion": "Verificación",
+      "historial": "Historial"
+    },
+    "campos": {
+      "titulo": "Título",
+      "descripcion": "Descripción",
+      "contencion": "Contención",
+      "tipo": "Tipo",
+      "origen": "Origen",
+      "responsable": "Responsable",
+      "fecha_plan": "Fecha límite del plan",
+      "metodo_verificacion": "Cómo se verifica la eficacia",
+      "fecha_verificacion": "Cuándo se verifica",
+      "creada": "Creada"
+    },
+    "origen": {
+      "titulo": "Origen",
+      "evento": "Evento"
+    },
+    "datos": {
+      "titulo": "Datos de la acción",
+      "editar": "Editar la acción"
+    },
+    "sigue": {
+      "abierta": "Empezar el análisis de causa",
+      "en_analisis": "Encontrar la causa raíz y armar el plan",
+      "en_ejecucion": "Terminar las tareas del plan",
+      "en_verificacion": "Verificar si fue eficaz",
+      "cerrada": "Nada: la acción está cerrada",
+      "cancelada": "Nada: la acción se canceló"
+    },
+    "pasos": {
+      "iniciar_analisis": "Empezar el análisis",
+      "pasar_a_ejecucion": "Pasar a ejecución",
+      "pasar_a_verificacion": "Pasar a verificación",
+      "verificar": "Verificar eficacia",
+      "cancelar": "Cancelar"
+    },
+    "hecho_iniciar_analisis": "Arrancó el análisis.",
+    "hecho_pasar_a_ejecucion": "La acción pasó a ejecución: avisamos a cada responsable de tarea.",
+    "hecho_pasar_a_verificacion": "Lista para verificar: avisamos a Calidad.",
+    "hecho_cancelar": "Acción cancelada.",
+    "hecho_cerrada": "Acción cerrada como eficaz. Estamos generando el PDF de evidencia.",
+    "hecho_reabierta": "La acción volvió a análisis con una ronda nueva.",
+    "checklist": {
+      "titulo_en_analisis": "Para pasar a ejecución",
+      "titulo_en_ejecucion": "Para pasar a verificación",
+      "metodo": "Método de análisis elegido",
+      "causa": "Causa raíz escrita",
+      "tareas": "Al menos una tarea del plan (de esta ronda)",
+      "tareas_responsable": "Cada tarea con responsable y fecha",
+      "fecha_plan": "Fecha límite del plan",
+      "verificacion": "Cómo y cuándo se verifica",
+      "tareas_hechas": "Todas las tareas hechas"
+    },
+    "dialogo": {
+      "titulo_iniciar_analisis": "Empezar el análisis",
+      "detalle_iniciar_analisis": "La acción pasa a análisis: buscá la causa raíz y armá el plan.",
+      "confirmar_iniciar_analisis": "Empezar",
+      "titulo_pasar_a_ejecucion": "Pasar a ejecución",
+      "detalle_pasar_a_ejecucion": "El análisis queda cerrado y cada responsable de tarea recibe un aviso.",
+      "confirmar_pasar_a_ejecucion": "Pasar a ejecución",
+      "titulo_pasar_a_verificacion": "Pasar a verificación",
+      "detalle_pasar_a_verificacion": "El plan está completo. Calidad verifica si la acción fue eficaz.",
+      "confirmar_pasar_a_verificacion": "Pasar a verificación",
+      "titulo_cancelar": "Cancelar la acción",
+      "detalle_cancelar": "La acción queda cancelada con su historial. No se puede deshacer.",
+      "comentario_obligatorio_cancelar": "¿Por qué se cancela?",
+      "confirmar_cancelar": "Cancelar la acción"
+    },
+    "verificar": {
+      "titulo": "Verificar la eficacia",
+      "detalle": "Revisá la evidencia según lo planificado: {{metodo}}",
+      "pregunta": "¿La acción fue eficaz?",
+      "eficaz": "Eficaz",
+      "no_eficaz": "No eficaz",
+      "eficaz_ayuda": "La causa no se repitió: la acción se cierra y queda el PDF de evidencia.",
+      "no_eficaz_ayuda": "Vuelve a análisis como ronda {{ronda}}, con un plan nuevo.",
+      "evidencia": "¿Qué evidencia revisaste?",
+      "confirmar": "Registrar verificación"
+    },
+    "verificacion": {
+      "titulo": "Verificación de eficacia",
+      "resultado": "Resultado",
+      "rondas": "Rondas de verificación",
+      "espera": "La verifica Calidad, que no puede ser responsable de la acción ni de sus tareas."
+    },
+    "pdf": {
+      "titulo": "PDF de evidencia",
+      "ayuda": "Verificada por {{persona}} y cerrada el {{fecha}}.",
+      "abrir": "Abrir PDF",
+      "generar": "Generar PDF",
+      "generando": "Generando…",
+      "error": "No pudimos generar el PDF. Probá de nuevo desde la pestaña Verificación."
+    },
+    "analisis": {
+      "titulo": "Análisis de causa",
+      "ayuda": "Elegí un método, llegá a la causa raíz y guardá. Podés cambiarlo hasta pasar a ejecución.",
+      "metodo": "Método",
+      "vacio": "Todavía no hay análisis.",
+      "porque_n": "¿Por qué? ({{n}})",
+      "porque_ayuda": "¿Por qué pasó lo que pasó?",
+      "ishikawa_ayuda": "Una causa por línea",
+      "libre": "Análisis",
+      "causa": "Causa raíz",
+      "causa_ayuda": "La causa que, si se corrige, evita que vuelva a pasar.",
+      "guardar": "Guardar análisis"
+    },
+    "plan": {
+      "titulo": "Tareas del plan",
+      "ayuda": "Cada tarea con responsable y fecha. En ejecución, cada responsable actualiza su avance.",
+      "nueva": "Nueva tarea",
+      "editar": "Editar tarea",
+      "vacio": "Todavía no hay tareas.",
+      "tarea": "Tarea",
+      "detalle": "Detalle",
+      "fecha_limite": "Fecha límite",
+      "limite": "Límite {{fecha}}",
+      "avance": "Avance",
+      "avance_pct": "Avance: {{n}} %",
+      "comentario": "Comentario (opcional)",
+      "actualizar": "Actualizar avance",
+      "marcar_hecha": "Hecha",
+      "hecha_ok": "Tarea hecha.",
+      "reabrir": "Reabrir",
+      "fechas": "Fechas y verificación",
+      "fechas_ayuda": "La fecha del plan y cómo se va a verificar la eficacia. En ejecución todavía se pueden ajustar.",
+      "metodo_ayuda": "Por ejemplo: revisar 30 tickets del mes siguiente"
+    }
   }
 }

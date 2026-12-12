@@ -80,13 +80,15 @@ export function useGuardarParametro() {
   const { org } = useOrganizacion()
   const invalidar = useInvalidar()
   return useMutation({
-    mutationFn: async (d: { id?: string; clave: string; valor_num: number | null }) => {
+    mutationFn: async (d: { id?: string; clave: string; valor_num?: number | null; valor_texto?: string | null }) => {
+      const valor = d.valor_texto !== undefined ? { valor_texto: d.valor_texto } : { valor_num: d.valor_num ?? null }
+      const vacio = Object.values(valor)[0] === null
       if (d.id) {
         return sinError(await supabase.from('parametros')
-          .update(d.valor_num === null ? { activo: false } : { valor_num: d.valor_num, activo: true }).eq('id', d.id))
+          .update(vacio ? { activo: false } : { ...valor, activo: true }).eq('id', d.id))
       }
-      if (d.valor_num === null) return null
-      return sinError(await supabase.from('parametros').insert({ organizacion_id: org!.id, clave: d.clave, valor_num: d.valor_num }))
+      if (vacio) return null
+      return sinError(await supabase.from('parametros').insert({ organizacion_id: org!.id, clave: d.clave, ...valor }))
     },
     onSettled: invalidar,
   })

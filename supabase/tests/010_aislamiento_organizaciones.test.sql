@@ -3,7 +3,7 @@
 -- public que tienen organizacion_id, así que cada tabla nueva entra sola en la prueba.
 -- Datos ficticios.
 begin;
-select plan(50);
+select plan(54);
 
 -- ---------------------------------------------------------------------------
 -- Utilidades de la prueba
@@ -174,6 +174,18 @@ insert into public.eval_competencias (organizacion_id, usuario_id, competencia_i
 select current_setting('test.org_b')::uuid, '00000000-0000-0000-0000-0000000000b2', id, 2
   from public.competencias where organizacion_id = current_setting('test.org_b')::uuid;
 
+-- Motor de acciones de B: evento, acción y tarea.
+insert into public.eventos (organizacion_id, servicio_id, tipo_evento, descripcion)
+values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, 'Queja del cliente', 'Evento ficticio de B');
+select app.evento_transicion((select id from public.eventos where descripcion = 'Evento ficticio de B'), 'clasificar',
+  '{"clasificacion": "No conformidad", "gravedad": "alta"}');
+select set_config('test.acc_b', app.evento_transicion(
+  (select id from public.eventos where descripcion = 'Evento ficticio de B'), 'crear_accion',
+  '{"responsable_id": "00000000-0000-0000-0000-0000000000b1"}'), true);
+insert into public.tareas (organizacion_id, servicio_id, accion_id, titulo, responsable_id, fecha_limite)
+values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, current_setting('test.acc_b')::uuid,
+        'Tarea ficticia de B', '00000000-0000-0000-0000-0000000000b1', current_date + 7);
+
 -- ---------------------------------------------------------------------------
 -- Control positivo: B ve lo suyo en todas las tablas con organizacion_id
 -- (contadores no tiene políticas a propósito: solo lo usan funciones).
@@ -301,6 +313,18 @@ select throws_ok(
   $$ select app.tarea_transicion((select id from public.plan_transicion limit 1), 'hecha') $$,
   'P0002', null, 'A no mueve tareas del plan de transición de B (ni las encuentra)');
 
+select throws_ok(
+  $$ insert into public.eventos (organizacion_id, servicio_id, tipo_evento, descripcion)
+     values (current_setting('test.org_b')::uuid, current_setting('test.srv_b1')::uuid, 'Queja del cliente', 'Intruso') $$,
+  '42501', null, 'A no registra eventos en B');
+select throws_ok(
+  $$ select app.accion_transicion(current_setting('test.acc_b')::uuid, 'cancelar', '{"motivo": "Intruso"}') $$,
+  'P0002', null, 'A no mueve acciones de B (ni las encuentra)');
+select is(pg_temp.filas_afectadas(
+  $$ update public.tareas set titulo = 'Cambiada por A' where organizacion_id = current_setting('test.org_b')::uuid $$),
+  0, 'A no modifica tareas de B');
+select is((select count(*)::int from app.mis_pendientes() where servicio_id = current_setting('test.srv_b1')::uuid), 0,
+  'A no ve pendientes de B');
 select is(pg_temp.filas_afectadas(
   $$ update public.servicios set nombre = 'Cambiado por A' where organizacion_id = current_setting('test.org_b')::uuid $$),
   0, 'A no modifica servicios de B');

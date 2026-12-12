@@ -465,8 +465,16 @@
     // },
   },
 
+  // Edge Functions: enviar-avisos la llama pg_cron sin token de usuario; se protege con el
+  // encabezado x-aldia-secreto (AVISOS_SECRETO). En la demo se despliega con --no-verify-jwt.
+  "functions": {
+    "enviar-avisos": { "verify_jwt": false }
+  },
+
+  // Apagado en local: en Windows el colector de logs (vector) no llega al socket de Docker,
+  // se reinicia sin parar y arrastra al runtime de Edge Functions. Solo afecta los logs locales.
   "analytics": {
-    "enabled": true,
+    "enabled": false,
     "port": 54327,
     // Configure one of the supported backends: `postgres`, `bigquery`.
     "backend": "postgres"

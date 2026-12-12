@@ -28,32 +28,48 @@ import {
 const alError = { onError: (e: unknown) => toast.error(mensajeError(e)) }
 const tarjeta = 'rounded-xl bg-card p-4 shadow-sm md:p-5'
 
-export function Configuracion() {
+/** Parámetros que son reglas y plazos del sistema de gestión (van a Estructura del SGC, D-024). */
+export const PARAMETROS_SGC = [
+  'dotacion_minima_pct', 'dias_aviso_certificacion', 'dias_recordatorio_dotacion', 'max_rondas_accion',
+  'dias_aviso_vencimiento', 'dias_recordatorio_vencido', 'dia_corte',
+]
+
+/**
+ * Configuración dividida (D-024): «organizacion» es lo técnico (permisos, parámetros técnicos,
+ * plantillas de aviso, registro de cambios); «sgc» es la Estructura del SGC (catálogos, reglas y
+ * plazos, feriados). Procesos se suma en la Etapa 7.
+ */
+export function Configuracion({ seccion }: { seccion: 'organizacion' | 'sgc' }) {
   const o = useOrganizacion()
   const editable = o.puede('organizacion', 'C')
   const plantillasEditables = editable || o.puede('comunicacion', 'G')
-  const pestanas = [
-    ['permisos', t('configuracion.permisos')], ['catalogos', t('configuracion.catalogos')],
-    ['parametros', t('configuracion.parametros')], ['feriados', t('configuracion.feriados')],
-    ['plantillas', t('configuracion.plantillas')], ['cambios', t('configuracion.cambios')],
-  ] as const
+  const pestanas = seccion === 'organizacion'
+    ? [['permisos', t('configuracion.permisos')], ['parametros', t('configuracion.parametros_tecnicos')],
+       ['plantillas', t('configuracion.plantillas')], ['cambios', t('configuracion.cambios')]] as const
+    : [['catalogos', t('configuracion.catalogos')], ['reglas', t('configuracion.reglas')],
+       ['feriados', t('configuracion.feriados')]] as const
 
   return (
     <>
-      <Hero titulo={t('configuracion.titulo')} subtitulo={t('configuracion.subtitulo', { organizacion: o.org?.nombre ?? '' })} />
+      <Hero titulo={t(seccion === 'organizacion' ? 'configuracion.titulo' : 'configuracion.titulo_sgc')}
+        subtitulo={t(seccion === 'organizacion' ? 'configuracion.subtitulo' : 'configuracion.subtitulo_sgc', { organizacion: o.org?.nombre ?? '' })} />
       {!editable && <p className="mb-4 rounded-lg bg-secondary p-3 text-sm text-secondary-foreground">{t('configuracion.solo_lectura')}</p>}
-      <Tabs defaultValue="permisos">
+      <Tabs key={seccion} defaultValue={pestanas[0][0]}>
         <div className="mb-4 overflow-x-auto">
           <TabsList>
             {pestanas.map(([v, texto]) => <TabsTrigger key={v} value={v} className="min-h-9 px-3">{texto}</TabsTrigger>)}
           </TabsList>
         </div>
-        <TabsContent value="permisos"><Permisos editable={editable} /></TabsContent>
-        <TabsContent value="catalogos"><Catalogos editable={editable} /></TabsContent>
-        <TabsContent value="parametros"><Parametros editable={editable} /></TabsContent>
-        <TabsContent value="feriados"><Feriados editable={editable} /></TabsContent>
-        <TabsContent value="plantillas"><Plantillas editable={plantillasEditables} /></TabsContent>
-        <TabsContent value="cambios"><Cambios /></TabsContent>
+        {seccion === 'organizacion' ? <>
+          <TabsContent value="permisos"><Permisos editable={editable} /></TabsContent>
+          <TabsContent value="parametros"><Parametros editable={editable} incluir={(c) => !PARAMETROS_SGC.includes(c)} /></TabsContent>
+          <TabsContent value="plantillas"><Plantillas editable={plantillasEditables} /></TabsContent>
+          <TabsContent value="cambios"><Cambios /></TabsContent>
+        </> : <>
+          <TabsContent value="catalogos"><Catalogos editable={editable} /></TabsContent>
+          <TabsContent value="reglas"><Parametros editable={editable} incluir={(c) => PARAMETROS_SGC.includes(c)} /></TabsContent>
+          <TabsContent value="feriados"><Feriados editable={editable} /></TabsContent>
+        </>}
       </Tabs>
     </>
   )
@@ -172,14 +188,14 @@ function Catalogos({ editable }: { editable: boolean }) {
 
 // --- Parámetros -------------------------------------------------------------
 
-function Parametros({ editable }: { editable: boolean }) {
+function Parametros({ editable, incluir }: { editable: boolean; incluir: (clave: string) => boolean }) {
   const o = useOrganizacion()
   const parametros = useParametros()
   const guardar = useGuardarParametro()
   const [borrador, setBorrador] = useState<Record<string, string>>({})
   if (parametros.isPending) return <Cargando />
   const filas = parametros.data ?? []
-  const globales = filas.filter((p) => p.organizacion_id === null)
+  const globales = filas.filter((p) => p.organizacion_id === null && incluir(p.clave))
 
   return (
     <section className={cn(tarjeta, 'p-0 md:p-0')}>
@@ -194,7 +210,8 @@ function Parametros({ editable }: { editable: boolean }) {
         <TableBody>
           {globales.map((g) => {
             const propio = filas.find((p) => p.organizacion_id === o.org?.id && p.clave === g.clave)
-            const actual = propio?.activo ? String(propio.valor_num ?? '') : ''
+            const esTexto = g.valor_texto !== null
+            const actual = propio?.activo ? String((esTexto ? propio.valor_texto : propio.valor_num) ?? '') : ''
             const valor = borrador[g.clave] ?? actual
             return (
               <TableRow key={g.clave}>
@@ -207,11 +224,14 @@ function Parametros({ editable }: { editable: boolean }) {
                   {editable ? (
                     <form className="flex gap-2" onSubmit={(e) => {
                       e.preventDefault()
-                      guardar.mutate({ id: propio?.id, clave: g.clave, valor_num: valor === '' ? null : Number(valor) }, {
+                      guardar.mutate(esTexto
+                        ? { id: propio?.id, clave: g.clave, valor_texto: valor === '' ? null : valor.trim() }
+                        : { id: propio?.id, clave: g.clave, valor_num: valor === '' ? null : Number(valor) }, {
                         ...alError, onSuccess: () => { toast.success(t('comun.guardado')); setBorrador((b) => { const r = { ...b }; delete r[g.clave]; return r }) },
                       })
                     }}>
-                      <Input type="number" className="h-11 w-24" value={valor} placeholder={String(g.valor_num ?? '')}
+                      <Input type={esTexto ? 'text' : 'number'} className={cn('h-11', esTexto ? 'w-56' : 'w-24')} value={valor}
+                        placeholder={String((esTexto ? g.valor_texto : g.valor_num) ?? '')}
                         aria-label={`${t('configuracion.valor_org')}: ${g.clave}`}
                         onChange={(e) => setBorrador((b) => ({ ...b, [g.clave]: e.target.value }))} />
                       <Button type="submit" variant="secondary" className="h-11" disabled={valor === actual || guardar.isPending}>{t('comun.guardar')}</Button>
